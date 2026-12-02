@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 리그 — Working Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ink:#141A2E; --ink2:#44506E; --ink3:#767F99; --ink4:#9AA2B8;
+  --line:#E2E5EE; --line2:#EEF0F6;
+  --bg:#FFFFFF; --panel:#F5F6FA; --panel2:#EBEEF6; --field:#FBFBFD;
+  --brand:#2B4BF2; --brandInk:#1C35BE; --brandWash:#ECF0FE;
+  --good:#0E8F7E; --goodWash:#E4F3F0;
+  --warn:#C47A0E; --warnWash:#FAF1E0;
+  --bad:#C2415A; --badWash:#FAEBEF;
+  --r1:6px; --r2:10px; --r3:16px;
+  --font:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(20,26,46,.05),0 8px 24px -12px rgba(20,26,46,.14);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--ink);
+  font-size:15.5px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum" 0;
+}
+h1,h2,h3,h4{margin:0; letter-spacing:-.022em; line-height:1.24; font-weight:700}
+h1{font-size:34px; font-weight:700; letter-spacing:-.034em}
+h2{font-size:22px}
+h3{font-size:17.5px}
+h4{font-size:15px}
+p{margin:0}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit; color:inherit}
+:focus-visible{outline:2.5px solid var(--brand); outline-offset:2px; border-radius:3px}
+.num{font-family:var(--mono); font-feature-settings:"tnum" 1; font-variant-numeric:tabular-nums}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+.muted{color:var(--ink3)}
+.dim{color:var(--ink2)}
+.sm{font-size:13.5px}
+.xs{font-size:12.5px}
+.hide{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header ---------- */
+.hdr{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.93); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+.hdr-in{max-width:var(--maxw); margin:0 auto; padding:0 24px; height:62px; display:flex; align-items:center; gap:22px}
+.brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16.5px; letter-spacing:-.03em; color:var(--ink); flex:none}
+.brand:hover{text-decoration:none}
+.brand-mk{width:24px;height:24px;border-radius:6px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:700;letter-spacing:-.04em;flex:none}
+.nav{display:flex; gap:2px; flex:1; min-width:0}
+.nav a{padding:7px 11px; border-radius:var(--r1); color:var(--ink2); font-size:14.5px; font-weight:500; white-space:nowrap}
+.nav a:hover{background:var(--panel); color:var(--ink); text-decoration:none}
+.nav a[aria-current]{background:var(--ink); color:#fff}
+.hdr-r{display:flex; align-items:center; gap:8px; flex:none}
+.quota{display:flex; align-items:center; gap:7px; padding:5px 10px; border:1px solid var(--line); border-radius:99px; font-size:12.5px; color:var(--ink2); background:var(--bg)}
+.quota b{font-family:var(--mono); font-weight:600; color:var(--ink)}
+.qbar{width:34px;height:4px;border-radius:99px;background:var(--panel2);overflow:hidden;flex:none}
+.qbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);
+  background:var(--bg);border-radius:var(--r1);font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:background .12s,border-color .12s,color .12s}
+.btn:hover{background:var(--panel);border-color:#D3D8E6}
+.btn-pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-pri:hover{background:var(--brandInk);border-color:var(--brandInk)}
+.btn-ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-ink:hover{background:#24304C;border-color:#24304C}
+.btn-lg{padding:12px 20px;font-size:15.5px;border-radius:var(--r2)}
+.btn-sm{padding:6px 11px;font-size:13px}
+.btn-q{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn-q:hover{background:var(--panel)}
+.btn-dgr{color:var(--bad);border-color:#EFD3DA}
+.btn-dgr:hover{background:var(--badWash);border-color:#E3BCC6}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:hover{background:var(--bg);border-color:var(--line)}
+.btn-pri:disabled:hover{background:var(--brand)}
+
+/* ---------- badges / chips ---------- */
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;
+  background:var(--panel);color:var(--ink2);white-space:nowrap;line-height:1.7}
+.bdg-good{background:var(--goodWash);color:var(--good)}
+.bdg-warn{background:var(--warnWash);color:var(--warn)}
+.bdg-bad{background:var(--badWash);color:var(--bad)}
+.bdg-brand{background:var(--brandWash);color:var(--brandInk)}
+.bdg-ink{background:var(--ink);color:#fff}
+.bdg-out{background:transparent;border:1px solid var(--line);color:var(--ink3)}
+.bdg-ad{background:#fff;border:1px solid #E6D4AE;color:#8A6410;font-size:11px;letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;
+  background:var(--bg);font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink2)}
+.chip:hover{border-color:#CBD2E3;background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chiprow{display:flex;flex-wrap:wrap;gap:7px}
+
+/* ---------- layout blocks ---------- */
+.sec{padding:40px 0}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sec-hd p{margin-top:5px;color:var(--ink3);font-size:14px;max-width:62ch}
+.card{border:1px solid var(--line);border-radius:var(--r3);background:var(--bg);overflow:hidden}
+.card-p{padding:20px}
+.panel{background:var(--panel);border-radius:var(--r3);padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rowb{display:flex;align-items:center;gap:10px}
+.rowb-w{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stack{display:flex;flex-direction:column}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+/* ---------- hero standings ---------- */
+.hero{padding:34px 0 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 100%)}
+.hero-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.hero-ttl{max-width:46ch}
+.hero-ttl h1{font-size:40px;text-wrap:balance}
+.hero-ttl p{margin-top:10px;color:var(--ink2);font-size:16px;max-width:46ch}
+.season{display:inline-flex;align-items:center;gap:9px;margin-bottom:14px}
+.season-pill{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:#fff;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600}
+.season-dot{width:6px;height:6px;border-radius:99px;background:#5EE0C0;box-shadow:0 0 0 3px rgba(94,224,192,.25)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;align-items:start}
+
+/* ---------- standings table ---------- */
+.stand{border:1px solid var(--line);border-radius:var(--r3);background:var(--bg);overflow:hidden;box-shadow:var(--shadow)}
+.stand-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.stand-hd h3{font-size:15px}
+.stt{width:100%;border-collapse:collapse}
+.stt th{font-size:11.5px;font-weight:600;color:var(--ink3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);background:var(--field)}
+.stt th.r,.stt td.r{text-align:right}
+.stt td{padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.stt tr:last-child td{border-bottom:0}
+.stt tbody tr{cursor:pointer}
+.stt tbody tr:hover{background:var(--brandWash)}
+.rk{width:52px;padding-left:18px !important}
+.rk-in{display:flex;align-items:center;gap:7px}
+.rk-n{font-family:var(--mono);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;min-width:19px;text-align:right}
+.mv{font-size:10.5px;font-weight:700;font-family:var(--mono);min-width:22px}
+.mv-u{color:var(--good)} .mv-d{color:var(--bad)} .mv-f{color:var(--ink4)}
+.ag-nm{font-weight:650;font-size:15px;letter-spacing:-.012em}
+.ag-sub{font-size:12.5px;color:var(--ink3);margin-top:1px}
+.score{font-family:var(--mono);font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.stt td.last{padding-right:18px !important}
+.bar{display:block;width:100%;height:5px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+
+/* ---------- side stats ---------- */
+.sstat{border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--bg)}
+.sstat-hd{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:650;color:var(--ink2);background:var(--field)}
+.sstat-b{padding:4px 16px 14px}
+.srow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.srow:last-child{border-bottom:0}
+.srow-l{font-size:13.5px;color:var(--ink2)}
+.srow-v{font-family:var(--mono);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.srow-v small{font-family:var(--font);font-size:12px;font-weight:600;color:var(--ink3);margin-left:3px}
+
+/* ---------- search ---------- */
+.srch{display:flex;gap:8px;align-items:stretch;margin:4px 0 26px}
+.srch-f{flex:1;position:relative;min-width:0}
+.srch-f input{width:100%;padding:14px 16px 14px 44px;border:1px solid var(--line);border-radius:var(--r2);
+  background:var(--bg);font-size:16px;box-shadow:var(--shadow)}
+.srch-f input::placeholder{color:var(--ink4)}
+.srch-f input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brandWash)}
+.srch-ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink4);pointer-events:none;display:grid;place-items:center}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-16px 0 26px}
+.sugg span{font-size:12.5px;color:var(--ink3);margin-right:2px}
+.sugg button{background:var(--panel);border:1px solid transparent;border-radius:99px;padding:4px 10px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.sugg button:hover{background:var(--panel2);color:var(--ink)}
+
+/* ---------- agent cards ---------- */
+.acard{border:1px solid var(--line);border-radius:var(--r3);padding:17px;background:var(--bg);cursor:pointer;
+  display:flex;flex-direction:column;gap:10px;transition:border-color .12s,box-shadow .12s;text-align:left;width:100%}
+.acard:hover{border-color:#C8D0E6;box-shadow:var(--shadow)}
+.acard-t{display:flex;align-items:flex-start;gap:11px}
+.ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex:none;background:var(--panel)}
+.acard h4{font-size:15.5px;letter-spacing:-.015em}
+.acard-s{font-size:13.5px;color:var(--ink2);line-height:1.56;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acard-m{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.rating{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650}
+.rating .num{font-size:13.5px}
+.ad-rail{border:1px dashed #E0D2B4;background:#FDFBF5;border-radius:var(--r3);padding:16px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs button{padding:10px 13px;border:0;background:transparent;font-size:14.5px;font-weight:600;color:var(--ink3);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* ---------- detail ---------- */
+.det{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:28px;align-items:start}
+.det-hd{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}
+.ic-lg{width:56px;height:56px;border-radius:13px;display:grid;place-items:center;font-size:26px;flex:none;background:var(--panel)}
+.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px 14px;font-size:13.5px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;color:var(--ink)}
+.side{position:sticky;top:78px;display:flex;flex-direction:column;gap:14px}
+.ex{border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden}
+.ex-h{padding:8px 13px;background:var(--field);font-size:12.5px;font-weight:650;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.ex-b{padding:12px 13px;font-size:13.5px;white-space:pre-wrap;color:var(--ink2);font-family:var(--mono);line-height:1.6;overflow-x:auto}
+.notice{display:flex;gap:10px;padding:13px 15px;border-radius:var(--r2);font-size:13.5px;line-height:1.58;border:1px solid}
+.notice-i{background:var(--brandWash);border-color:#CFDAFB;color:#1A2E8A}
+.notice-w{background:var(--warnWash);border-color:#EBD9B2;color:#7A4D08}
+.notice-g{background:var(--goodWash);border-color:#BFE3DB;color:#0A6256}
+.notice-b{background:var(--badWash);border-color:#EDCBD4;color:#8E2B41}
+.notice-n{background:var(--panel);border-color:var(--line);color:var(--ink2)}
+.notice b{font-weight:700}
+
+/* ---------- forms ---------- */
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:17px}
+.fld label{font-size:13.5px;font-weight:650}
+.fld .hint{font-size:12.5px;color:var(--ink3);line-height:1.5}
+.inp,textarea.inp,select.inp{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r1);background:var(--field);font-size:14.5px}
+textarea.inp{resize:vertical;min-height:94px;font-family:var(--mono);font-size:13.5px;line-height:1.6}
+.inp:focus{border-color:var(--brand);background:var(--bg);outline:none;box-shadow:0 0 0 3px var(--brandWash)}
+.inp[aria-invalid=true]{border-color:var(--bad);background:#FFFBFC}
+.err{font-size:12.5px;color:var(--bad);font-weight:600}
+.req{color:var(--bad);font-weight:700}
+.steps{display:flex;gap:0;margin-bottom:24px;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.steps div{flex:1;padding:11px 13px;font-size:13px;font-weight:650;color:var(--ink3);background:var(--field);border-right:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.steps div:last-child{border-right:0}
+.steps div[data-on]{background:var(--bg);color:var(--ink)}
+.steps div[data-done]{color:var(--good)}
+.st-n{width:19px;height:19px;border-radius:99px;background:var(--panel2);color:var(--ink3);display:grid;place-items:center;font-size:11px;font-family:var(--mono);font-weight:700;flex:none}
+.steps div[data-on] .st-n{background:var(--ink);color:#fff}
+.steps div[data-done] .st-n{background:var(--good);color:#fff}
+
+/* star + axis input */
+.stars{display:flex;gap:3px}
+.stars button{border:0;background:transparent;cursor:pointer;padding:2px;font-size:25px;line-height:1;color:var(--line2)}
+.stars button[data-on]{color:#E8A317}
+.stars button:hover{transform:scale(1.08)}
+.axis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line2)}
+.axis:last-of-type{border-bottom:0}
+.axis-l b{display:block;font-size:14px;font-weight:650}
+.axis-l span{font-size:12.5px;color:var(--ink3)}
+.lik{display:flex;gap:4px}
+.lik button{width:34px;height:34px;border:1px solid var(--line);background:var(--bg);border-radius:var(--r1);cursor:pointer;
+  font-family:var(--mono);font-size:13.5px;font-weight:650;color:var(--ink3)}
+.lik button:hover{border-color:#C3CBE0;background:var(--panel)}
+.lik button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.nps{display:flex;gap:3px;flex-wrap:wrap}
+.nps button{width:36px;height:36px;border:1px solid var(--line);background:var(--bg);border-radius:var(--r1);cursor:pointer;font-family:var(--mono);font-size:13px;font-weight:650;color:var(--ink2)}
+.nps button:hover{border-color:#C3CBE0}
+.nps button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- demo runner ---------- */
+.demo{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;align-items:start}
+.run-hd{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.state{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;padding:5px 11px;border-radius:99px}
+.state-idle{background:var(--panel);color:var(--ink2)}
+.state-queued{background:var(--warnWash);color:var(--warn)}
+.state-run{background:var(--brandWash);color:var(--brandInk)}
+.state-done{background:var(--goodWash);color:var(--good)}
+.state-fail{background:var(--badWash);color:var(--bad)}
+.pulse{width:7px;height:7px;border-radius:99px;background:currentColor;animation:pl 1.1s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.out{padding:18px;min-height:310px;max-height:62vh;overflow-y:auto;font-size:14.5px;line-height:1.72;white-space:pre-wrap;word-break:break-word}
+.out:empty::before{content:"입력을 채우고 실행하면 결과가 여기에 표시됩니다.";color:var(--ink4);font-size:14px;white-space:normal}
+.out h1,.out h2,.out h3{font-size:16px;margin:16px 0 7px}
+.out code{font-family:var(--mono);font-size:13px;background:var(--panel);padding:1.5px 5px;border-radius:4px}
+.out pre{background:var(--panel);padding:13px;border-radius:var(--r1);overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;margin:11px 0;white-space:pre}
+.out pre code{background:none;padding:0}
+.out ul,.out ol{margin:9px 0;padding-left:21px}
+.out li{margin:3px 0}
+.out table{border-collapse:collapse;width:100%;margin:11px 0;font-size:13.5px}
+.out th,.out td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+.out th{background:var(--field);font-weight:650}
+.out strong{font-weight:700}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--brand);vertical-align:text-bottom;animation:bl .9s step-end infinite}
+@keyframes bl{50%{opacity:0}}
+.run-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;border-top:1px solid var(--line);background:var(--field);flex-wrap:wrap}
+.timer{font-family:var(--mono);font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* ---------- reviews ---------- */
+.rv{padding:16px 0;border-bottom:1px solid var(--line2)}
+.rv:last-child{border-bottom:0}
+.rv-h{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap}
+.av{width:27px;height:27px;border-radius:99px;background:var(--panel2);display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink2);flex:none}
+.rv-b{font-size:14px;line-height:1.66;color:var(--ink)}
+.rv-ax{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink3)}
+.rv-ax b{font-family:var(--mono);color:var(--ink2);font-weight:650}
+.dist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px;align-items:center;font-size:12.5px}
+.dist .num{color:var(--ink3)}
+
+/* ---------- charts ---------- */
+.ch-wrap{position:relative}
+.ch-lg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ch-lg span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:500}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:8px 11px;border-radius:var(--r1);
+  font-size:12.5px;line-height:1.5;z-index:20;opacity:0;transition:opacity .09s;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
+.tip b{font-family:var(--mono);font-weight:650}
+.tile{border:1px solid var(--line);border-radius:var(--r2);padding:15px 16px}
+.tile-l{font-size:12.5px;color:var(--ink3);font-weight:600}
+.tile-v{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.03em;margin-top:3px;font-variant-numeric:tabular-nums}
+.tile-v small{font-family:var(--font);font-size:13px;font-weight:600;color:var(--ink3);margin-left:2px;letter-spacing:0}
+.tile-d{font-size:12px;margin-top:3px;font-weight:600}
+
+/* ---------- table generic ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--ink3);padding:9px 13px;background:var(--field);border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th.r,.tbl td.r{text-align:right}
+.tbl-c{border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;background:var(--bg)}
+.scrollx{overflow-x:auto}
+
+/* ---------- modal / toast / panel ---------- */
+.ovl{position:fixed;inset:0;background:rgba(20,26,46,.42);z-index:100;display:grid;place-items:center;padding:22px;backdrop-filter:blur(2px)}
+.mdl{background:var(--bg);border-radius:var(--r3);max-width:470px;width:100%;box-shadow:0 24px 70px -20px rgba(20,26,46,.5);max-height:88vh;overflow-y:auto}
+.mdl-lg{max-width:760px}
+.mdl-h{padding:19px 22px 0}
+.mdl-b{padding:15px 22px}
+.mdl-f{padding:15px 22px 20px;display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:200;background:var(--ink);color:#fff;
+  padding:12px 19px;border-radius:99px;font-size:14px;font-weight:600;box-shadow:0 12px 34px -10px rgba(0,0,0,.45);
+  display:flex;align-items:center;gap:9px;max-width:92vw}
+.fab{position:fixed;right:22px;bottom:22px;z-index:70;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.fab-b{display:inline-flex;align-items:center;gap:8px;padding:12px 17px;border-radius:99px;border:0;cursor:pointer;
+  background:var(--ink);color:#fff;font-size:14px;font-weight:650;box-shadow:0 10px 30px -8px rgba(20,26,46,.45)}
+.fab-b:hover{background:#26324E}
+.fab-b.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.fab-b.alt:hover{background:var(--panel)}
+
+/* task tracker */
+.tk{border:1px solid var(--line);border-radius:var(--r3);background:var(--bg);box-shadow:var(--shadow);width:318px;overflow:hidden}
+.tk-h{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px}
+.tk-h b{font-size:13.5px}
+.tk-l{max-height:46vh;overflow-y:auto}
+.tki{display:flex;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line2);align-items:flex-start}
+.tki:last-child{border-bottom:0}
+.tki-n{width:21px;height:21px;border-radius:99px;background:var(--panel2);color:var(--ink2);display:grid;place-items:center;
+  font-size:11px;font-family:var(--mono);font-weight:700;flex:none;margin-top:1px}
+.tki[data-s=ok] .tki-n{background:var(--good);color:#fff}
+.tki[data-s=no] .tki-n{background:var(--bad);color:#fff}
+.tki-t{font-size:13px;line-height:1.5;flex:1;min-width:0}
+.tki-a{display:flex;gap:4px;margin-top:6px}
+.tki-a button{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:2.5px 8px;font-size:11.5px;cursor:pointer;color:var(--ink2);font-weight:600}
+.tki-a button:hover{background:var(--panel)}
+.tki-a button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* wireframe rows (planning view) */
+.wf{border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.wf div{padding:10px 14px;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2);background:var(--field)}
+.wf div:last-child{border-bottom:0}
+
+.empty{text-align:center;padding:52px 22px;color:var(--ink3)}
+.empty h3{color:var(--ink);margin-bottom:7px}
+.empty p{font-size:14px;max-width:44ch;margin:0 auto 16px}
+
+.ft{border-top:1px solid var(--line);margin-top:56px;padding:30px 0 44px;background:var(--panel)}
+.ft-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px}
+.ft h4{font-size:12.5px;color:var(--ink3);margin-bottom:9px;font-weight:650}
+.ft a,.ft span{display:block;font-size:13.5px;color:var(--ink2);margin-bottom:6px;cursor:default}
+.ft a{cursor:pointer}
+
+@media (max-width:1000px){
+  .hero-grid,.det,.demo{grid-template-columns:minmax(0,1fr)}
+  .side{position:static}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav{display:none}
+}
+@media (max-width:620px){
+  body{font-size:15px}
+  h1{font-size:27px} .hero-ttl h1{font-size:30px}
+  .wrap{padding:0 16px} .hdr-in{padding:0 16px;gap:12px}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .steps{flex-direction:column} .steps div{border-right:0;border-bottom:1px solid var(--line)}
+  .quota{display:none}
+  .tk{width:calc(100vw - 44px)}
+  .sec{padding:28px 0}
+  .stt th:nth-child(4),.stt td:nth-child(4){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body data-palette="#2B4BF2,#0E8F7E,#C47A0E,#C2415A">
+<div id="root"></div>
+<div id="fab" class="fab"></div>
+<div id="layer"></div>
+<script>
+"use strict";
+/* ============================================================
+   에이전트 리그 — Working Prototype v1.0
+   SSRD v1.0 / SSAD v1.0 / UI·UX v1.0 구현 (MVP_DECISIONS D-01~D-08)
+   ============================================================ */
+
+/* ---------- 0. 유틸 ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const n2 = v => (Math.round(v * 100) / 100).toFixed(2);
+const nf = v => Number(v).toLocaleString("ko-KR");
+const DAY = 86400000;
+const BOM = String.fromCharCode(0xFEFF);   // 엑셀이 UTF-8 CSV를 올바로 읽도록
+const NOW = Date.now();
+const dstr = t => { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+const ago = t => { const m = Math.floor((NOW - t) / 60000); if (m < 60) return `${Math.max(1, m)}분 전`; const h = Math.floor(m / 60); if (h < 24) return `${h}시간 전`; const d = Math.floor(h / 24); return d < 30 ? `${d}일 전` : dstr(t); };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** 결정적 PRNG — 시드 기반이라 새로고침해도 카탈로그 통계가 동일하다. */
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+function toast(msg, kind) {
+  const old = $("#toast"); if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status");
+  el.innerHTML = `<span>${kind === "bad" ? "✕" : kind === "warn" ? "!" : "✓"}</span><span>${esc(msg)}</span>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/** 매우 작은 마크다운 렌더러 — 데모 출력 표시용. 입력은 전부 이스케이프 후 처리한다. */
+function md(src) {
+  let t = esc(src);
+  const blocks = [];
+  t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (m, l, c) => { blocks.push(c.replace(/\n$/, "")); return `\u0000B${blocks.length - 1}\u0000`; });
+  const lines = t.split("\n"); const out = []; let list = null;
+  const inline = s => s
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (let ln of lines) {
+    const h = ln.match(/^(#{1,4})\s+(.*)$/);
+    const ul = ln.match(/^\s*[-*]\s+(.*)$/);
+    const ol = ln.match(/^\s*\d+[.)]\s+(.*)$/);
+    const tr = ln.match(/^\s*\|(.+)\|\s*$/);
+    if (h) { close(); out.push(`<h3>${inline(h[2])}</h3>`); }
+    else if (ul) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(ul[1])}</li>`); }
+    else if (ol) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(ol[1])}</li>`); }
+    else if (tr) {
+      const cells = tr[1].split("|").map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      close();
+      if (out.length && out[out.length - 1].startsWith("<table")) { }
+      const row = `<tr>${cells.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`;
+      if (out.length && /<\/table>$/.test(out[out.length - 1])) out[out.length - 1] = out[out.length - 1].replace("</table>", row + "</table>");
+      else out.push(`<table>${row}</table>`);
+    }
+    else if (!ln.trim()) { close(); }
+    else { close(); out.push(`<p>${inline(ln)}</p>`); }
+  }
+  close();
+  return out.join("").replace(/\u0000B(\d+)\u0000/g, (m, i) => `<pre><code>${blocks[+i]}</code></pre>`);
+}
+
+/* ---------- 1. 카테고리 ---------- */
+const CATS = [
+  { id: "dev",   name: "개발",        ic: "⌘" },
+  { id: "work",  name: "업무 생산성",  ic: "◴" },
+  { id: "data",  name: "데이터·분석",  ic: "▤" },
+  { id: "legal", name: "법무·규정",    ic: "§" },
+  { id: "cs",    name: "고객 지원",    ic: "☏" },
+  { id: "res",   name: "연구·학술",    ic: "✸" }
+];
+const catName = id => (CATS.find(c => c.id === id) || {}).name || id;
+const catIc = id => (CATS.find(c => c.id === id) || {}).ic || "◇";
+
+/* ---------- 2. Agent 카탈로그 (Agent Manifest v1 / D-01) ---------- */
+const SEED = [
+  {
+    id: "a-codereview", tr: 1.5, seed: 1021, name: "코드 리뷰어", dev: "김수환", devId: "d1", cat: "dev",
+    tags: ["코드리뷰", "리팩터링", "파이썬", "자바스크립트"], runtime: "prompt-v1", ver: "1.4.2",
+    summary: "변경된 코드를 읽고 버그 위험, 가독성, 테스트 누락을 근거와 함께 지적한다.",
+    desc: "코드 조각을 받아 세 가지 관점으로 검토한다. (1) 동작이 깨질 수 있는 지점, (2) 읽는 사람이 오해할 수 있는 표현, (3) 테스트로 막아야 하는 경계값. 각 지적에는 왜 문제인지와 수정 방향을 함께 제시하며, 취향 문제와 실제 결함을 구분해서 표시한다.",
+    n: 84, mu: 4.52, comp: 0.91, out: "text",
+    inputs: [
+      { k: "code", label: "검토할 코드", type: "textarea", req: true, ph: "function parse(v) {\n  return JSON.parse(v);\n}" },
+      { k: "lang", label: "언어", type: "select", req: true, opts: ["JavaScript", "TypeScript", "Python", "Java", "Go", "기타"] },
+      { k: "focus", label: "중점 관점", type: "select", req: false, opts: ["전체", "버그 위험", "가독성", "테스트 누락", "성능"] }
+    ],
+    sys: "당신은 숙련된 코드 리뷰어다. 주어진 코드를 검토하고 한국어로 답한다.\n다음 형식을 지킨다.\n1) '요약' — 2문장 이내로 전체 평가.\n2) '지적 사항' — 각 항목을 `- [심각도] 위치: 문제 / 근거 / 수정 방향` 형태로. 심각도는 결함·위험·개선·취향 중 하나.\n3) '추가하면 좋은 테스트' — 경계값 중심으로 2~4개.\n취향 문제를 결함처럼 쓰지 않는다. 코드에 없는 내용을 추측해서 단정하지 않는다.",
+    ex: { in: "const u = users.find(x => x.id == id);\nreturn u.name;", out: "요약\nfind가 undefined를 반환할 수 있어 런타임 오류 위험이 있습니다. 느슨한 비교도 의도치 않은 매칭을 만듭니다.\n\n지적 사항\n- [결함] 2행: u가 undefined일 때 .name 접근에서 TypeError가 납니다 / find는 미발견 시 undefined를 반환합니다 / 옵셔널 체이닝 또는 조기 반환으로 처리하세요.\n- [위험] 1행: == 비교로 \"3\"과 3이 함께 매칭됩니다 / 타입 강제 변환 / ===로 바꾸고 id 타입을 고정하세요." },
+    safety: { store: "입력 코드는 세션 종료 후 30일 보관, 사용자가 즉시 삭제 가능", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "코드 본문, 선택 옵션" },
+    vers: [{ v: "1.4.2", d: 6, note: "테스트 제안 항목 추가, 취향/결함 구분 라벨 도입" }, { v: "1.3.0", d: 38, note: "Go 언어 지원" }, { v: "1.0.0", d: 112, note: "최초 게시" }]
+  },
+  {
+    id: "a-minutes", tr: 0.75, seed: 2048, name: "회의록 정리", dev: "이정민", devId: "d2", cat: "work",
+    tags: ["회의록", "요약", "액션아이템"], runtime: "prompt-v1", ver: "2.1.0",
+    summary: "흐트러진 회의 메모를 결정 사항·담당자·기한이 드러나는 회의록으로 정리한다.",
+    desc: "받아쓴 메모나 녹취록을 결정 사항, 논의 중 쟁점, 액션 아이템으로 나눈다. 액션 아이템에는 담당자와 기한을 붙이고, 메모에 담당자가 없으면 비워 두고 확인이 필요하다고 표시한다. 추측으로 채우지 않는 것이 이 Agent의 설계 원칙이다.",
+    n: 61, mu: 4.36, comp: 0.88, out: "text",
+    inputs: [
+      { k: "memo", label: "회의 메모 또는 녹취", type: "textarea", req: true, ph: "- 가격 정책 논의. 김PM: 무료 체험 7일 유지하자\n- 박개발: 쿼터 계산 로직 다음 주까지\n- 결제는 2단계로 미루는 걸로" },
+      { k: "att", label: "참석자", type: "text", req: false, ph: "김PM, 박개발, 최디자이너" },
+      { k: "fmt", label: "원하는 형식", type: "select", req: false, opts: ["표준 회의록", "결정 사항만", "액션 아이템만"] }
+    ],
+    sys: "당신은 회의록 작성 담당자다. 한국어로 정리한다.\n'결정 사항', '논의 중(미결)', '액션 아이템' 세 섹션으로 나눈다.\n액션 아이템은 표로 작성하고 열은 담당자 / 할 일 / 기한 이다.\n메모에 없는 담당자나 기한은 '미정'으로 적고 절대 추측하지 않는다.\n마지막에 '확인 필요' 항목으로 메모만으로 판단할 수 없는 지점을 1~3개 적는다.",
+    ex: { in: "김PM: 무료 체험 7일 유지. 박개발이 쿼터 로직 다음주까지", out: "결정 사항\n- 무료 체험 기간은 7일로 유지한다.\n\n액션 아이템\n| 담당자 | 할 일 | 기한 |\n| 박개발 | 쿼터 계산 로직 구현 | 다음 주 |\n\n확인 필요\n- '다음 주'의 구체적 날짜가 지정되지 않았습니다." },
+    safety: { store: "회의 내용은 기본 비식별 저장, 민감 회의는 저장 거부 선택 가능", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "메모 본문, 참석자명" },
+    vers: [{ v: "2.1.0", d: 11, note: "'확인 필요' 섹션 추가로 추측 억제" }, { v: "2.0.0", d: 54, note: "액션 아이템 표 형식 전환" }, { v: "1.0.0", d: 143, note: "최초 게시" }]
+  },
+  {
+    id: "a-sql", tr: 2.3, seed: 3077, name: "SQL 생성기", dev: "박도현", devId: "d3", cat: "data",
+    tags: ["SQL", "쿼리", "스키마"], runtime: "prompt-v1", ver: "1.9.1",
+    summary: "스키마와 질문을 받아 실행 가능한 SQL을 만들고 쿼리 의도를 함께 설명한다.",
+    desc: "테이블 정의와 자연어 질문을 받아 SQL을 작성한다. 조인 키가 모호하면 가정을 명시하고, 전체 스캔이 발생하는 쿼리는 그 사실을 알린다. 집계 질문에서는 NULL과 중복 처리 방식을 설명에 포함한다.",
+    n: 73, mu: 4.31, comp: 0.86, out: "text",
+    inputs: [
+      { k: "schema", label: "테이블 스키마", type: "textarea", req: true, ph: "orders(id, user_id, amount, status, created_at)\nusers(id, email, signup_at, plan)" },
+      { k: "q", label: "알고 싶은 것", type: "textarea", req: true, ph: "지난 30일 동안 결제 완료된 주문의 사용자별 합계를 많은 순으로" },
+      { k: "dialect", label: "DB 종류", type: "select", req: false, opts: ["PostgreSQL", "MySQL", "SQLite", "BigQuery"] }
+    ],
+    sys: "당신은 SQL 작성 도우미다. 한국어로 설명하고 SQL은 코드 블록에 담는다.\n순서: 1) 'SQL' 코드 블록, 2) '쿼리 설명' 2~4줄, 3) '가정' — 스키마만으로 확정할 수 없어 가정한 것, 4) '주의' — 성능이나 NULL/중복 관련 유의점.\n스키마에 없는 컬럼을 쓰지 않는다. 없으면 가정 섹션에 적고 가장 그럴듯한 이름을 쓴 뒤 표시한다.",
+    ex: { in: "orders(id,user_id,amount,status,created_at) / 30일 결제완료 사용자별 합계", out: "```sql\nSELECT user_id, SUM(amount) AS total\nFROM orders\nWHERE status = 'paid'\n  AND created_at >= NOW() - INTERVAL '30 days'\nGROUP BY user_id\nORDER BY total DESC;\n```\n\n가정\n- 결제 완료 상태값을 'paid'로 가정했습니다." },
+    safety: { store: "스키마와 질문은 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "스키마 텍스트, 질문" },
+    vers: [{ v: "1.9.1", d: 4, note: "BigQuery 방언 추가" }, { v: "1.5.0", d: 61, note: "'가정' 섹션 도입" }, { v: "1.0.0", d: 158, note: "최초 게시" }]
+  },
+  {
+    id: "a-contract", tr: 2.7, seed: 4096, name: "계약서 독소조항 점검", dev: "정하늘", devId: "d4", cat: "legal",
+    tags: ["계약서", "리스크", "검토"], runtime: "prompt-v1", ver: "1.2.0",
+    summary: "계약 조항에서 한쪽에 불리한 표현을 찾아 왜 불리한지 설명한다.",
+    desc: "조항 텍스트와 당사자 지위를 받아, 해지·손해배상·지식재산·비밀유지·자동갱신 관점에서 불리한 표현을 찾는다. 법률 자문이 아니라 검토 전 선별 도구이며, 결과에 항상 전문가 확인 권고를 포함한다.",
+    n: 38, mu: 4.44, comp: 0.84, out: "text",
+    inputs: [
+      { k: "clause", label: "계약 조항", type: "textarea", req: true, ph: "제12조 (해지) 갑은 사유를 불문하고 통지로써 본 계약을 즉시 해지할 수 있다." },
+      { k: "side", label: "내 지위", type: "select", req: true, opts: ["을 (수급·공급 측)", "갑 (발주·구매 측)"] }
+    ],
+    sys: "당신은 계약 검토 보조 도구다. 한국어로 답한다.\n형식: 1) '위험 요약' 2문장, 2) '조항별 지적' — `- [높음/중간/낮음] 인용구 / 왜 불리한가 / 수정 제안 문구`, 3) '확인할 질문' 2~3개.\n반드시 마지막에 다음 문장을 그대로 넣는다: '본 결과는 법률 자문이 아니며, 최종 판단은 변호사 검토를 받아야 한다.'\n조항에 없는 내용을 있다고 단정하지 않는다.",
+    ex: { in: "갑은 사유를 불문하고 즉시 해지할 수 있다 / 을 지위", out: "위험 요약\n해지권이 갑에게만, 사유 제한 없이 부여되어 있습니다. 을은 투입 비용을 회수할 장치가 없습니다.\n\n조항별 지적\n- [높음] \"사유를 불문하고 ... 즉시 해지\" / 을의 예측 가능성이 사라지고 기 투입 원가 보상 근거가 없습니다 / \"갑은 30일 전 서면 통지로 해지할 수 있으며, 해지 시점까지의 기성 대금을 지급한다\"로 수정 제안.\n\n본 결과는 법률 자문이 아니며, 최종 판단은 변호사 검토를 받아야 한다." },
+    safety: { store: "계약 텍스트는 별도 동의 시에만 저장, 기본값은 미저장", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "조항 본문, 당사자 지위" },
+    vers: [{ v: "1.2.0", d: 19, note: "수정 제안 문구 생성 추가" }, { v: "1.0.0", d: 87, note: "최초 게시" }]
+  },
+  {
+    id: "a-cs", tr: 0.7, seed: 5120, name: "고객 문의 분류·답변 초안", dev: "윤서영", devId: "d5", cat: "cs",
+    tags: ["CS", "분류", "답변초안"], runtime: "prompt-v1", ver: "3.0.1",
+    summary: "문의를 유형·긴급도로 분류하고 정책에 맞는 답변 초안을 쓴다.",
+    desc: "고객 문의를 받아 유형(환불·오류·기능문의·불만·기타)과 긴급도를 판정하고, 제공된 정책 메모 범위 안에서만 답변 초안을 작성한다. 정책에 없는 약속은 하지 않고 담당자 확인이 필요한 부분을 표시한다.",
+    n: 46, mu: 4.12, comp: 0.9, out: "text",
+    inputs: [
+      { k: "inq", label: "고객 문의", type: "textarea", req: true, ph: "어제 결제했는데 아직 이용권이 안 켜졌어요. 환불해주세요." },
+      { k: "policy", label: "정책 메모", type: "textarea", req: false, ph: "- 결제 반영은 최대 2시간\n- 7일 내 미사용 건은 전액 환불 가능" },
+      { k: "tone", label: "답변 톤", type: "select", req: false, opts: ["정중한 존댓말", "간결한 존댓말", "친근한 존댓말"] }
+    ],
+    sys: "당신은 고객 지원 담당자를 돕는 도구다. 한국어로 답한다.\n형식: 1) '분류' — 유형 / 긴급도(높음·보통·낮음) / 근거 한 줄, 2) '답변 초안' — 실제 발송 가능한 문장, 3) '담당자 확인 필요' — 정책 메모만으로 확정할 수 없는 항목.\n정책 메모에 없는 보상·기간·금액을 약속하지 않는다. 메모가 비어 있으면 일반적인 안내로 쓰고 확인 필요 항목에 명시한다.",
+    ex: { in: "결제했는데 이용권이 안 켜짐 / 2시간 내 반영 정책", out: "분류\n유형: 오류 / 긴급도: 높음 / 근거: 결제 완료 후 권한 미부여로 서비스 이용이 중단된 상태\n\n답변 초안\n안녕하세요. 결제 후 이용권이 적용되지 않아 불편을 드려 죄송합니다. 결제 반영은 최대 2시간이 소요될 수 있어 먼저 계정 상태를 확인했습니다...\n\n담당자 확인 필요\n- 실제 결제 승인 여부와 계정 연결 상태" },
+    safety: { store: "문의 본문은 비식별 처리 후 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "문의 본문, 정책 메모" },
+    vers: [{ v: "3.0.1", d: 8, note: "정책 외 약속 억제 규칙 강화" }, { v: "2.2.0", d: 45, note: "긴급도 판정 추가" }, { v: "1.0.0", d: 171, note: "최초 게시" }]
+  },
+  {
+    id: "a-commit", tr: 1.0, seed: 6144, name: "커밋 메시지 작성", dev: "김수환", devId: "d1", cat: "dev",
+    tags: ["git", "커밋", "컨벤션"], runtime: "prompt-v1", ver: "1.1.3",
+    summary: "변경 요약을 받아 컨벤션에 맞는 커밋 메시지를 쓴다.",
+    desc: "변경 내용 설명이나 diff 요약을 받아 Conventional Commits 형식의 제목과 본문을 만든다. 무엇을 바꿨는지가 아니라 왜 바꿨는지를 본문에 담는 것을 원칙으로 한다.",
+    n: 52, mu: 4.03, comp: 0.94, out: "text",
+    inputs: [
+      { k: "diff", label: "변경 내용 또는 diff 요약", type: "textarea", req: true, ph: "로그인 실패 5회 시 10분 잠금 추가. auth/limiter.ts 신규, login 핸들러에서 호출" },
+      { k: "conv", label: "컨벤션", type: "select", req: false, opts: ["Conventional Commits", "간단 한글", "제목만"] }
+    ],
+    sys: "당신은 커밋 메시지를 작성한다. 한국어 본문, 영문 타입 접두어를 쓴다.\n출력은 코드 블록 하나에 제목과 본문을 담는다. 제목은 72자 이내.\n본문은 '왜' 중심으로 2~4줄. 변경 파일 나열은 하지 않는다.\n코드 블록 뒤에 '선택 근거' 한 줄로 어떤 타입을 왜 골랐는지 적는다.",
+    ex: { in: "로그인 5회 실패 시 10분 잠금 추가", out: "```\nfeat(auth): 로그인 연속 실패 시 계정 일시 잠금 추가\n\n자동화된 비밀번호 추측 시도를 지연시키기 위해 5회 연속 실패\n시 10분간 인증을 거부한다. 기존에는 시도 횟수 제한이 없어\n사전 공격에 노출되어 있었다.\n```\n\n선택 근거: 사용자에게 보이는 새 동작이 추가되므로 feat을 사용했습니다." },
+    safety: { store: "입력 요약은 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "변경 요약 텍스트" },
+    vers: [{ v: "1.1.3", d: 15, note: "'선택 근거' 출력 추가" }, { v: "1.0.0", d: 96, note: "최초 게시" }]
+  },
+  {
+    id: "a-abstract", tr: 1.9, seed: 7168, name: "논문 초록 비평", dev: "한지우", devId: "d6", cat: "res",
+    tags: ["논문", "초록", "리뷰"], runtime: "prompt-v1", ver: "1.0.4",
+    summary: "초록을 읽고 주장·근거·한계가 제대로 드러나는지 평가한다.",
+    desc: "초록 텍스트를 받아 문제 정의, 기여, 방법, 결과, 한계가 명시되었는지 항목별로 확인한다. 수치 주장에 비교 기준이 없거나 과장된 표현이 있으면 지적한다. 심사 의견을 작성하기 전 자체 점검 용도로 설계했다.",
+    n: 29, mu: 4.21, comp: 0.82, out: "text",
+    inputs: [
+      { k: "abs", label: "초록", type: "textarea", req: true, ph: "We propose a novel method that significantly improves..." },
+      { k: "field", label: "분야", type: "text", req: false, ph: "네트워크 보안" },
+      { k: "lv", label: "비평 강도", type: "select", req: false, opts: ["균형", "엄격(심사자 시점)", "격려(초고 단계)"] }
+    ],
+    sys: "당신은 학술 초록을 검토한다. 한국어로 답한다.\n형식: 1) '구성 점검' — 문제정의/기여/방법/결과/한계 각 항목을 있음·불충분·없음으로 표시하고 근거 한 줄, 2) '지적 사항' — 과장 표현, 비교 기준 누락, 재현 정보 부족 등, 3) '고칠 문장 제안' 2~3개.\n초록에 없는 실험 결과를 가정하지 않는다. 'novel', 'significantly' 같은 근거 없는 수식어는 지적 대상이다.",
+    ex: { in: "We propose a novel method that significantly improves accuracy.", out: "구성 점검\n- 문제 정의: 없음 — 어떤 한계를 다루는지 서술되지 않았습니다.\n- 결과: 불충분 — 'significantly'의 기준선과 수치가 없습니다.\n\n지적 사항\n- 'novel'과 'significantly'가 근거 없이 쓰였습니다. 비교 대상과 개선 폭을 수치로 제시하세요." },
+    safety: { store: "초록 텍스트는 미게재 연구 보호를 위해 기본 미저장", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "초록 본문, 분야" },
+    vers: [{ v: "1.0.4", d: 22, note: "비평 강도 선택 추가" }, { v: "1.0.0", d: 74, note: "최초 게시" }]
+  },
+  {
+    id: "a-sched", tr: 0.6, seed: 8192, name: "일정 조율 메일 작성", dev: "이정민", devId: "d2", cat: "work",
+    tags: ["메일", "일정", "조율"], runtime: "prompt-v1", ver: "1.0.2",
+    summary: "상황과 제약을 받아 상대가 바로 답할 수 있는 일정 조율 메일을 쓴다.",
+    desc: "참석자와 제약 조건을 받아 선택지를 2~3개로 좁힌 메일을 작성한다. 열린 질문('언제 편하세요?') 대신 구체적 후보를 제시해 왕복 횟수를 줄이는 것이 설계 의도다.",
+    n: 24, mu: 3.82, comp: 0.89, out: "text",
+    inputs: [
+      { k: "ctx", label: "상황", type: "textarea", req: true, ph: "협력사와 킥오프 미팅. 1시간. 다음 주 화~목 오후 선호" },
+      { k: "who", label: "받는 사람", type: "text", req: false, ph: "협력사 박부장님" },
+      { k: "lim", label: "제약 조건", type: "text", req: false, ph: "수요일 오전 불가, 금요일 전체 불가" }
+    ],
+    sys: "당신은 업무 메일을 작성한다. 한국어 존댓말.\n출력: 1) '제목' 한 줄, 2) '본문' — 인사, 목적 한 문장, 후보 일정 2~3개를 불릿으로, 회신 요청 한 문장, 맺음.\n후보 일정은 제약 조건을 위반하지 않는다. 입력에 없는 장소나 참석자를 만들지 않는다.\n메일 뒤에 '왕복 줄이기 메모' 한 줄로 어떤 선택을 왜 좁혔는지 적는다.",
+    ex: { in: "킥오프 1시간, 다음주 화~목 오후, 수요일 오전 불가", out: "제목\n[킥오프] 다음 주 미팅 일정 확인 부탁드립니다\n\n본문\n안녕하세요, 박부장님.\n킥오프 미팅을 1시간으로 잡고자 합니다. 아래 중 가능한 시간을 알려주시면 확정하겠습니다.\n- 화요일 14:00~15:00\n- 수요일 15:00~16:00\n- 목요일 14:00~15:00" },
+    safety: { store: "메일 초안과 입력은 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "상황 설명, 수신자명" },
+    vers: [{ v: "1.0.2", d: 27, note: "제약 조건 위반 검증 추가" }, { v: "1.0.0", d: 63, note: "최초 게시" }]
+  },
+  {
+    id: "a-translate", tr: 0.72, seed: 9216, name: "번역 검수", dev: "한지우", devId: "d6", cat: "res",
+    tags: ["번역", "검수", "용어"], runtime: "prompt-v1", ver: "1.3.0",
+    summary: "원문과 번역문을 나란히 비교해 의미 이탈과 용어 불일치를 찾는다.",
+    desc: "원문·번역문 쌍을 받아 누락, 추가, 의미 변화, 용어 불일치를 구분해 지적한다. 문체 취향은 지적 대상에서 제외하고 의미와 용어에 집중한다.",
+    n: 33, mu: 3.94, comp: 0.8, out: "text",
+    inputs: [
+      { k: "src", label: "원문", type: "textarea", req: true, ph: "The scheduler preempts long-running jobs." },
+      { k: "tgt", label: "번역문", type: "textarea", req: true, ph: "스케줄러는 오래 실행되는 작업을 중단합니다." },
+      { k: "dom", label: "도메인", type: "text", req: false, ph: "운영체제" }
+    ],
+    sys: "당신은 번역 검수자다. 한국어로 답한다.\n형식: 1) '판정' — 통과 / 수정 필요 / 재번역 권고 중 하나와 한 줄 근거, 2) '지적' — `- [누락/추가/의미변화/용어] 원문 구절 → 번역 구절 / 문제 / 제안`, 3) '용어 메모' — 도메인 표준 용어 제안.\n문체나 어미 취향은 지적하지 않는다. 의미와 용어만 본다.",
+    ex: { in: "preempts → 중단합니다 / 운영체제", out: "판정\n수정 필요 — 핵심 용어가 일반어로 번역되어 기술적 의미가 약화되었습니다.\n\n지적\n- [용어] \"preempts\" → \"중단합니다\" / preempt는 선점을 뜻하며 재개 가능성을 함축합니다 / \"선점합니다\"로 제안.\n\n용어 메모\n- preemption: 선점 (운영체제 표준 용어)" },
+    safety: { store: "원문·번역문은 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "원문, 번역문, 도메인" },
+    vers: [{ v: "1.3.0", d: 31, note: "용어 메모 섹션 추가" }, { v: "1.0.0", d: 118, note: "최초 게시" }]
+  },
+  {
+    id: "a-clean", tr: 2.5, seed: 10240, name: "데이터 정제 규칙 제안", dev: "박도현", devId: "d3", cat: "data",
+    tags: ["데이터정제", "품질", "전처리"], runtime: "prompt-v1", ver: "0.9.2",
+    summary: "샘플 행을 보고 어떤 정제 규칙이 필요한지 근거와 함께 제안한다.",
+    desc: "표 형태 샘플과 문제 설명을 받아 결측·형식 불일치·중복·이상치에 대한 정제 규칙을 제안한다. 각 규칙에는 적용 순서와 되돌릴 수 없는 변환인지 여부를 표시한다.",
+    n: 17, mu: 4.38, comp: 0.76, out: "text",
+    inputs: [
+      { k: "rows", label: "샘플 행 (CSV 또는 표)", type: "textarea", req: true, ph: "name,joined,amount\n김철수,2026-01-03,15000\n이영희,26/02/11,\n김철수,2026-01-03,15000" },
+      { k: "prob", label: "겪고 있는 문제", type: "textarea", req: false, ph: "집계 금액이 실제보다 큼" }
+    ],
+    sys: "당신은 데이터 품질 담당자다. 한국어로 답한다.\n형식: 1) '발견한 문제' — 샘플에서 실제로 확인되는 것만, 근거가 되는 행을 인용, 2) '정제 규칙' 표 — 열은 순서 / 규칙 / 대상 컬럼 / 되돌릴 수 있음(Y/N), 3) '적용 전 확인' 1~3개.\n샘플에서 확인되지 않는 문제를 추측해 넣지 않는다.",
+    ex: { in: "중복 행, joined 날짜 형식 2종, amount 결측", out: "발견한 문제\n- 중복: 김철수 2026-01-03 15000 행이 2회 등장합니다.\n- 형식 불일치: joined에 2026-01-03과 26/02/11 두 형식이 섞여 있습니다.\n\n정제 규칙\n| 순서 | 규칙 | 대상 컬럼 | 되돌릴 수 있음 |\n| 1 | 날짜 형식 ISO 8601로 통일 | joined | Y |\n| 2 | 전체 컬럼 동일 행 중복 제거 | 전체 | N |" },
+    safety: { store: "샘플 데이터는 30일 보관, 개인정보 포함 시 저장 거부 권고", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "샘플 행, 문제 설명" },
+    vers: [{ v: "0.9.2", d: 9, note: "되돌릴 수 있음 표시 추가" }, { v: "0.9.0", d: 24, note: "최초 게시" }]
+  },
+  {
+    id: "a-seclog", tr: 3.0, seed: 11264, name: "보안 로그 해설", dev: "김수환", devId: "d1", cat: "dev",
+    tags: ["보안", "로그", "탐지"], runtime: "prompt-v1", ver: "0.6.1",
+    summary: "로그 조각을 읽고 무엇이 일어났는지와 확인 순서를 설명한다.",
+    desc: "방화벽·인증·웹 서버 로그 조각을 받아 관찰된 사실, 가능한 해석, 다음 확인 순서로 나누어 설명한다. 단정적인 침해 판정을 내리지 않고 추가 확인 항목을 제시하는 것이 원칙이다.",
+    n: 11, mu: 4.58, comp: 0.73, out: "text",
+    inputs: [
+      { k: "log", label: "로그 조각", type: "textarea", req: true, ph: "Nov 03 02:14:11 sshd[2211]: Failed password for root from 203.0.113.44 port 55012\n(동일 패턴 1,842회)" },
+      { k: "env", label: "환경 설명", type: "text", req: false, ph: "외부 노출 Ubuntu 서버, 22번 포트 개방" }
+    ],
+    sys: "당신은 보안 분석가를 돕는 도구다. 한국어로 답한다.\n형식: 1) '관찰된 사실' — 로그에 실제로 적힌 것만, 2) '가능한 해석' — 각 해석에 확신도(높음/중간/낮음)와 근거, 3) '확인 순서' — 번호 매긴 점검 절차, 4) '차단·완화 후보'.\n단정적으로 '침해되었다'고 결론 내리지 않는다. 로그에 없는 사실을 추가하지 않는다.",
+    ex: { in: "sshd Failed password for root 동일 IP 1842회", out: "관찰된 사실\n- 단일 출처 203.0.113.44에서 root 계정 비밀번호 인증이 1,842회 실패했습니다.\n- 성공 로그는 제시된 조각에 없습니다.\n\n가능한 해석\n- [높음] 자동화된 사전 공격 시도입니다. 동일 계정·동일 출처의 고빈도 실패 패턴입니다.\n\n확인 순서\n1. 동일 IP의 Accepted password 또는 Accepted publickey 로그 존재 여부" },
+    safety: { store: "로그는 IP 마스킹 후 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "로그 본문, 환경 설명" },
+    vers: [{ v: "0.6.1", d: 5, note: "확신도 표기 추가" }, { v: "0.6.0", d: 13, note: "최초 게시" }]
+  },
+  {
+    id: "a-copy", tr: 1.15, seed: 12288, name: "마케팅 카피 A/B 생성", dev: "윤서영", devId: "d5", cat: "work",
+    tags: ["카피", "AB테스트", "마케팅"], runtime: "prompt-v1", ver: "0.4.0",
+    summary: "제품과 타깃을 받아 가설이 다른 카피 두 종을 만든다.",
+    desc: "같은 제품에 대해 서로 다른 설득 가설을 세운 카피 A/B를 만든다. 각 안에 어떤 가설을 검증하는지 명시해 테스트 결과를 해석할 수 있게 한다.",
+    n: 8, mu: 3.61, comp: 0.68, out: "text",
+    inputs: [
+      { k: "prod", label: "제품·서비스", type: "text", req: true, ph: "설치 없이 쓰는 AI Agent 체험 플랫폼" },
+      { k: "aud", label: "타깃", type: "text", req: true, ph: "AI 도구를 고르다 지친 실무자" },
+      { k: "ch", label: "채널", type: "select", req: false, opts: ["검색 광고", "소셜 피드", "이메일 제목", "랜딩 히어로"] }
+    ],
+    sys: "당신은 퍼포먼스 카피라이터다. 한국어로 쓴다.\n출력: 'A안'과 'B안' 각각에 대해 — 검증 가설 한 줄 / 헤드라인 / 서브 카피 / CTA 문구.\n마지막에 '무엇을 보고 판단할지' 한 줄로 어떤 지표가 가설을 가를지 적는다.\n두 안의 가설이 실제로 달라야 한다. 표현만 바꾼 두 안을 내놓지 않는다.\n과장된 수치나 없는 수상 실적을 만들지 않는다.",
+    ex: { in: "AI Agent 체험 플랫폼 / 도구 고르다 지친 실무자", out: "A안\n검증 가설: 사용자는 '설치 부담'을 가장 큰 장벽으로 느낀다.\n헤드라인: 설치하지 않고, 먼저 써보세요\nCTA: 바로 체험하기\n\nB안\n검증 가설: 사용자는 '고르는 비용'을 가장 큰 장벽으로 느낀다.\n헤드라인: 48개 Agent, 같은 기준으로 비교했습니다\nCTA: 순위 보기" },
+    safety: { store: "입력은 30일 보관", egress: "플랫폼 관리 LLM 엔드포인트만 호출", collect: "제품 설명, 타깃 설명" },
+    vers: [{ v: "0.4.0", d: 7, note: "가설 명시 형식으로 전환" }, { v: "0.3.0", d: 21, note: "최초 게시" }]
+  }
+];
+
+/* 리뷰 본문 풀 — 결정적으로 배분한다. */
+const RVTEXT = [
+  "실제로 놓쳤던 버그를 잡아줬습니다. 취향 지적과 결함을 구분해주는 게 가장 좋았어요.",
+  "설치 없이 바로 돌려볼 수 있어서 비교가 편했습니다. 결과 형식이 일정해서 신뢰가 갑니다.",
+  "입력 예시가 있어서 처음 써도 막히지 않았습니다.",
+  "출력이 길어질 때 핵심이 묻히는 느낌입니다. 요약을 맨 위에 더 짧게 두면 좋겠어요.",
+  "근거를 같이 적어주니 팀에 공유하기 좋았습니다.",
+  "두 번째 실행에서 타임아웃이 났습니다. 재시도는 정상 동작했어요.",
+  "추측으로 채우지 않고 '확인 필요'로 남겨주는 점이 실무에서 중요합니다.",
+  "기대보다 평범했습니다. 비슷한 결과를 다른 도구에서도 받을 수 있을 것 같아요.",
+  "한국어 결과 품질이 좋습니다. 용어 선택이 자연스러워요.",
+  "입력 길이 제한이 조금 아쉽습니다. 긴 문서를 나눠 넣어야 했습니다.",
+  "정확도는 만족스럽지만 속도가 느릴 때가 있습니다.",
+  "출력 표 형식이 그대로 문서에 붙여 쓸 수 있어 편했습니다.",
+  "같은 입력에 대해 결과가 조금씩 달라집니다. 일관성이 더 필요해 보입니다.",
+  "의도를 설명해주는 부분이 좋습니다. 왜 그렇게 판단했는지 알 수 있어요.",
+  "처음 결과는 무난했는데 옵션을 바꾸니 훨씬 쓸만해졌습니다. 옵션 설명이 더 눈에 띄면 좋겠어요.",
+  "민감한 내용을 넣기 전에 저장 정책을 확인할 수 있어서 안심했습니다.",
+  "실무에 바로 넣기엔 검토가 더 필요하지만 초안 시간은 확실히 줄었습니다.",
+  "에러 메시지가 친절했습니다. 무엇을 고쳐야 할지 바로 알았어요.",
+  "기대한 형식과 다르게 나와서 두 번 돌렸습니다.",
+  "버전이 올라간 뒤 눈에 띄게 좋아졌습니다. 업데이트 알림 받고 다시 써봤어요."
+];
+const RVNAME = ["강민수", "노현지", "서지훈", "임채원", "오세진", "백승우", "류가은", "문태양", "신하람", "조은결", "황지후", "양도윤", "구예린", "표준호", "심우진"];
+
+/* 내가 등록한 Agent의 리뷰 본문 풀 — [주제, 본문]. 강점(pos)과 아쉬운 점(neg)을 주제별로 집계해
+   '내 활동'에서 한눈에 보여준다. 다른 Agent는 공통 풀(RVTEXT)을 쓴다. */
+const RVPOOL = {
+  "a-codereview": {
+    pos: [["근거 있는 지적", "지적마다 왜 문제인지 근거가 붙어 있어서 팀원에게 그대로 공유했습니다."],
+          ["결함·취향 구분", "취향 문제와 실제 결함을 나눠 보여주는 게 가장 좋았어요. 리뷰 피로가 줄었습니다."],
+          ["테스트 제안", "추가하면 좋은 테스트를 경계값 위주로 짚어줘서 실제로 버그 하나를 막았습니다."],
+          ["근거 있는 지적", "수정 방향까지 함께 알려줘서 바로 고칠 수 있었습니다."],
+          ["결함·취향 구분", "[결함], [취향] 라벨 덕분에 무엇부터 고칠지 바로 정할 수 있었어요."]],
+    neg: [["긴 코드 처리", "200줄 넘는 코드를 넣으면 뒤쪽 함수는 거의 검토하지 않는 것 같아요."],
+          ["응답 속도", "결과가 나오기까지 10초 넘게 걸릴 때가 있어 아쉽습니다."],
+          ["지원 언어", "Kotlin, Rust는 선택지에 없어서 '기타'로 넣으면 품질이 떨어져요."],
+          ["긴 코드 처리", "파일 여러 개를 나눠 넣어야 해서 전체 맥락을 못 보는 느낌입니다."]]
+  },
+  "a-commit": {
+    pos: [["컨벤션 준수", "Conventional Commits 형식을 정확히 지켜서 팀 규칙 맞추기 편했습니다."],
+          ["'왜' 중심 본문", "무엇이 아니라 왜 바꿨는지를 써줘서 나중에 히스토리 보기 좋았어요."],
+          ["빠른 응답", "빠르게 나와서 커밋할 때마다 부담 없이 씁니다."]],
+    neg: [["타입 선택 오류", "리팩터링인데 feat으로 잡는 경우가 종종 있어요."],
+          ["장황한 본문", "작은 변경에도 본문을 3~4줄 써서 오히려 장황합니다."],
+          ["영문 미지원", "영문 커밋 메시지 옵션이 없어서 오픈소스 프로젝트에는 못 쓰겠어요."],
+          ["타입 선택 오류", "chore와 build 구분이 자주 틀립니다."]]
+  },
+  "a-seclog": {
+    pos: [["사실·해석 분리", "로그에 실제로 있는 사실과 추측을 분리해줘서 보고서 쓰기 좋았습니다."],
+          ["확인 순서 안내", "다음에 무엇을 확인할지 순서대로 알려줘서 신입도 따라갈 수 있었어요."],
+          ["확신도 표기", "해석마다 확신도가 붙어 있어 과잉 대응을 줄였습니다."]],
+    neg: [["로그 형식 범위", "Windows 이벤트 로그는 잘 해석하지 못합니다."],
+          ["구체적 조치 부족", "차단·완화 후보가 일반론이라 실제 명령어 예시가 있으면 좋겠어요."],
+          ["입력 길이 제한", "로그를 길게 붙이면 잘려서 여러 번 나눠 넣어야 했습니다."]]
+  }
+};
+
+/* ---------- 3. 평가 데이터 생성 (결정적) ---------- */
+function buildReviews(a) {
+  const r = rng(a.seed), out = [];
+  for (let i = 0; i < a.n; i++) {
+    const age = Math.floor(Math.pow(r(), a.tr || 1.45) * 150);   // tr이 클수록 최근에 몰린다
+    const jit = () => clamp(Math.round(a.mu + (r() - .5) * 1.9), 1, 5);
+    const ax = { useful: jit(), accurate: jit(), usable: jit() };
+    const avg = (ax.useful + ax.accurate + ax.usable) / 3;
+    const pool = RVPOOL[a.id];
+    const hasBody = r() < (pool ? .72 : .48);
+    let body = "", theme = "", tone = "";
+    if (hasBody && pool) {
+      // 점수가 낮을수록 아쉬운 점을 쓸 확률이 높다. 높은 점수에도 아쉬운 점은 남는다.
+      const pNeg = avg >= 4.5 ? .2 : avg >= 4 ? .4 : avg >= 3.4 ? .65 : .9;
+      tone = r() < pNeg ? "neg" : "pos";
+      const pick = pool[tone][Math.floor(r() * pool[tone].length)];
+      theme = pick[0]; body = pick[1];
+    } else if (hasBody) body = RVTEXT[Math.floor(r() * RVTEXT.length)];
+    out.push({
+      id: `r-${a.id}-${i}`, agentId: a.id,
+      user: RVNAME[Math.floor(r() * RVNAME.length)],
+      stars: clamp(Math.round(avg), 1, 5), ax,
+      body, theme, tone,
+      at: NOW - age * DAY,
+      excluded: r() < .035,          // 어뷰징 의심 → 가중치 0 (D-04)
+      reported: r() < .02,
+      mine: false
+    });
+  }
+  return out.sort((x, y) => y.at - x.at);
+}
+
+/* ---------- 4. 랭킹 엔진 (D-04) ---------- */
+const RANK = { m: 3.5, C: 20, HALF: 60, MINSAMPLE: 20, VERSION: "rank-v1.2" };
+function axAvg(rv) { return (rv.ax.useful + rv.ax.accurate + rv.ax.usable) / 3; }
+
+function scoreOf(agent, reviews, asOf) {
+  const t = asOf || NOW;
+  const valid = reviews.filter(v => !v.excluded && v.at <= t);
+  let sw = 0, swr = 0, recent = 0;
+  for (const v of valid) {
+    const ageD = (t - v.at) / DAY;
+    const w = Math.pow(0.5, ageD / RANK.HALF);
+    sw += w; swr += axAvg(v) * w;
+    if (ageD <= 30) recent++;
+  }
+  const bayes = (RANK.C * RANK.m + swr) / (RANK.C + sw);
+  const comp = 0.7 + 0.3 * agent.compRate;
+  const rec = 0.85 + 0.15 * (valid.length ? recent / valid.length : 0);
+  return {
+    score: bayes * comp * rec,
+    bayes, comp, rec,
+    n: valid.length,
+    excluded: reviews.filter(v => v.excluded && v.at <= t).length,
+    recent,
+    thin: valid.length < RANK.MINSAMPLE,
+    raw: valid.length ? valid.reduce((s, v) => s + axAvg(v), 0) / valid.length : 0,
+    stars: valid.length ? valid.reduce((s, v) => s + v.stars, 0) / valid.length : 0
+  };
+}
+
+/** 카테고리(또는 전체) 순위표. 표본 20건 미만은 순위를 부여하지 않고 별도 레일로 보낸다. */
+function standings(catId) {
+  const pool = S.agents.filter(a => a.status === "published" && (!catId || catId === "all" || a.cat === catId));
+  const rows = pool.map(a => {
+    const rv = reviewsOf(a.id);
+    const now = scoreOf(a, rv, NOW);
+    const prev = scoreOf(a, rv.filter(v => v.at <= NOW - 28 * DAY), NOW - 28 * DAY);
+    return { a, s: now, p: prev };
+  });
+  const ranked = rows.filter(x => !x.s.thin).sort((x, y) => y.s.score - x.s.score);
+  const thin = rows.filter(x => x.s.thin).sort((x, y) => y.a.createdAt - x.a.createdAt);
+  // 4주 전 순위 — 당시에도 표본을 충족한 Agent만 대상으로 산출한다.
+  const prevOrder = rows.filter(x => !x.p.thin).sort((x, y) => y.p.score - x.p.score).map(x => x.a.id);
+  ranked.forEach((x, i) => {
+    x.rank = i + 1;
+    const pi = prevOrder.indexOf(x.a.id);
+    x.move = pi === -1 ? null : (pi + 1) - (i + 1);
+  });
+  thin.forEach(x => { x.rank = null; x.move = null; });
+  return { ranked, thin, all: rows };
+}
+
+/* ---------- 5. 상태 ---------- */
+const LSKEY = "agentleague.proto.v2";
+const ROLES = {
+  guest: { name: "비회원", ic: "○" },
+  user:  { name: "일반 사용자", ic: "◍" },
+  dev:   { name: "개발자", ic: "⌘" },
+  inv:   { name: "투자자·산업 관계자", ic: "◆" },
+  admin: { name: "관리자", ic: "⚙" }
+};
+const TASKS = [
+  { id: "T1", t: "목적에 맞는 Agent를 찾아 상세 화면까지 들어가 보세요." },
+  { id: "T2", t: "Agent 데모를 실행하고 결과를 확인해 보세요." },
+  { id: "T3", t: "체험한 Agent에 평가와 리뷰를 남겨 보세요." },
+  { id: "T4", t: "랭킹 화면에서 1위 Agent가 왜 1위인지 판단해 보세요." },
+  { id: "T5", t: "개발자 역할로 전환해 Agent를 등록해 보세요." }
+];
+
+const S = {
+  route: "/", hist: [], agents: [], extraReviews: [], role: "guest",
+  me: { id: "", name: "", email: "" },
+  sessions: [], fav: [], notif: [], tasks: {}, draft: null,
+  quota: { used: 0, limit: 20 },
+  visitId: uid(), startedAt: Date.now(),
+  tasksOpen: false, feedbackDone: false,
+  reports: [], events: [],
+  db: null, user: null, sample: null, canWrite: null, dbTried: false
+};
+
+function reviewsOf(agentId) {
+  const a = S.agents.find(x => x.id === agentId);
+  const base = a && a._rv ? a._rv : [];
+  return base.concat(S.extraReviews.filter(r => r.agentId === agentId)).sort((x, y) => y.at - x.at);
+}
+
+function initCatalog() {
+  S.agents = SEED.map(a => {
+    const rv = buildReviews(a);
+    const started = Math.round(a.n * (7 + (a.seed % 7)));
+    return {
+      ...a, _rv: rv, status: "published",
+      sessions: started, completed: Math.round(started * a.comp), compRate: a.comp,
+      createdAt: NOW - (a.vers[a.vers.length - 1].d) * DAY,
+      updatedAt: NOW - a.vers[0].d * DAY,
+      mine: false
+    };
+  });
+  // 검수 대기 큐 — 관리자 화면(RQ-06)용 시드
+  const pend = [
+    { id: "p-invoice", name: "세금계산서 항목 점검", dev: "최아름", devId: "d7", cat: "legal", ver: "0.1.0", runtime: "remote-http-v1", summary: "발행 전 계산서 항목 누락과 금액 불일치를 점검한다.", submitted: NOW - 2 * DAY, flags: ["외부 엔드포인트 도메인 미검증", "개인정보 수집 항목 미기재"] },
+    { id: "p-resume", name: "이력서 첨삭", dev: "장우석", devId: "d8", cat: "work", ver: "1.0.0", runtime: "prompt-v1", summary: "경력 기술서를 직무 요건에 맞춰 다시 쓴다.", submitted: NOW - 4 * DAY, flags: [] },
+    { id: "p-scrape", name: "웹 페이지 요약 수집", dev: "노태민", devId: "d9", cat: "data", ver: "0.2.1", runtime: "remote-http-v1", summary: "URL 목록을 받아 본문을 요약한다.", submitted: NOW - 1 * DAY, flags: ["임의 URL 요청 허용 — SSRF 위험", "allowlist 미제출"] }
+  ];
+  S.pending = pend;
+  S.reports = [
+    { id: "rp1", type: "review", target: "홍보성 문구 반복 등록", agent: "코드 리뷰어", reason: "스팸·광고", at: NOW - 6 * 3600000, status: "open" },
+    { id: "rp2", type: "review", target: "동일 사용자 단기 집중 투고 12건", agent: "마케팅 카피 A/B 생성", reason: "평점 조작 의심", at: NOW - 19 * 3600000, status: "open" },
+    { id: "rp3", type: "agent", target: "웹 페이지 요약 수집", agent: "-", reason: "임의 URL 요청 허용", at: NOW - 2 * DAY, status: "review" }
+  ];
+  S.notif = [
+    { id: "n1", t: "코드 리뷰어 v1.4.2가 게시되었습니다. 이전에 남긴 평가를 다시 확인해 보세요.", at: NOW - 6 * DAY, agentId: "a-codereview", kind: "update" },
+    { id: "n2", t: "데이터 정제 규칙 제안이 표본 20건에 근접했습니다. 평가 1건이 순위 산정에 반영됩니다.", at: NOW - 2 * DAY, agentId: "a-clean", kind: "rank" }
+  ];
+}
+
+/* ---------- 6. 저장 ---------- */
+function save() {
+  try {
+    localStorage.setItem(LSKEY, JSON.stringify({
+      role: S.role, me: S.me, extraReviews: S.extraReviews, sessions: S.sessions,
+      fav: S.fav, tasks: S.tasks, draft: S.draft, quota: S.quota,
+      feedbackDone: S.feedbackDone, mine: S.agents.filter(a => a.mine).map(stripAgent)
+    }));
+  } catch (e) { /* 저장 불가 환경 — 메모리로만 동작한다 */ }
+}
+function stripAgent(a) { const { _rv, ...rest } = a; return rest; }
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(LSKEY) || "null"); } catch (e) { }
+  // 시연용 기본 상태: 처음 열면 '그로서리' 계정으로 로그인되어 있다 (체험·리뷰·Agent 등록 모두 가능).
+  if (!d) { S.role = "dev"; S.me = { id: "", name: "그로서리", email: "grocery@example.com" }; return; }
+  S.role = d.role || "guest"; S.me = d.me || S.me;
+  S.extraReviews = d.extraReviews || []; S.sessions = d.sessions || [];
+  S.fav = d.fav || []; S.tasks = d.tasks || {}; S.draft = d.draft || null;
+  S.quota = d.quota || S.quota; S.feedbackDone = !!d.feedbackDone;
+  (d.mine || []).forEach(a => { if (!S.agents.find(x => x.id === a.id)) S.agents.push({ ...a, _rv: [] }); });
+}
+
+/* ---------- 7. 플랫폼 역량 연결 (db / sample / user) ---------- */
+let dbTimer = null;
+async function connect() {
+  const c = (typeof window !== "undefined") && window.claude;
+  if (!c || typeof c.use !== "function") { S.dbTried = true; return; }
+  try { S.sample = await c.use("sample"); } catch (e) { S.sample = null; }
+  try { S.user = await c.use("user"); } catch (e) { S.user = null; }
+  try { S.db = await c.use("db"); } catch (e) { S.db = null; }
+  try { S.downloads = await c.use("downloads"); } catch (e) { S.downloads = null; }
+  S.dbTried = true;
+  if (S.user) {
+    try {
+      const id = await S.user.id();
+      if (id) S.me.id = S.me.id || id;
+      const nm = S.user.name ? await S.user.name() : null;
+      if (nm) S.me.name = S.me.name || nm;
+    } catch (e) { }
+    try { S.canWrite = await S.user.can("data.write"); } catch (e) { S.canWrite = null; }
+  }
+  render();
+  flush();
+}
+
+/* ---------- 8. 텔레메트리 (행동 데이터) ---------- */
+let dirty = false, flushing = false;
+function track(type, data) {
+  S.events.push({ t: Date.now() - S.startedAt, type, ...(data || {}) });
+  if (S.events.length > 400) S.events.splice(0, 200);
+  dirty = true;
+}
+async function flush() {
+  if (!dirty || flushing || !S.db || !S.me.id) return;
+  flushing = true; dirty = false;
+  try {
+    await S.db.doc("telemetry/" + S.me.id).collection("visits").doc(S.visitId).set({
+      visitId: S.visitId, startedAt: new Date(S.startedAt).toISOString(),
+      role: S.role, tasks: S.tasks, feedbackDone: S.feedbackDone,
+      quotaUsed: S.quota.used, reviewsWritten: S.extraReviews.length,
+      demoRuns: S.sessions.length, eventCount: S.events.length,
+      events: S.events.slice(-180), ua: navigator.userAgent.slice(0, 180),
+      viewport: innerWidth + "x" + innerHeight, updatedAt: new Date().toISOString()
+    });
+  } catch (e) { if (e && e.code === "revoked") S.db = null; }
+  flushing = false;
+}
+setInterval(flush, 9000);
+addEventListener("beforeunload", () => { try { flush(); } catch (e) { } });
+
+/* ---------- 9. 데모 실행 엔진 (RQ-09 / D-02) ---------- */
+const LIMIT_S = 120;
+const RUN = { state: "idle", text: "", err: "", t0: 0, ctl: null, tick: null, agentId: "", vals: {}, ms: 0, source: "" };
+
+function buildPrompt(a, vals) {
+  const lines = [a.sys, "", "## 입력"];
+  for (const f of a.inputs) {
+    const v = (vals[f.k] || "").trim();
+    if (v) lines.push(`### ${f.label}\n${v}`);
+  }
+  lines.push("", "## 지시", "위 입력만 근거로 삼아 한국어로 답한다. 입력에 없는 사실을 만들어내지 않는다.", `출력은 ${a.limitsOut || "4,000자"} 이내로 한다.`);
+  return lines.join("\n");
+}
+
+function setRun(p) { Object.assign(RUN, p); paintRun(); }
+
+async function runDemo(a, vals) {
+  if (S.role === "guest") { openLogin("데모 실행"); return; }
+  if (S.quota.used >= S.quota.limit) { toast("오늘 사용 가능한 체험 세션을 모두 사용했습니다.", "warn"); return; }
+  const sid = uid();
+  RUN.ctl = new AbortController();
+  RUN.agentId = a.id; RUN.vals = vals;
+  setRun({ state: "queued", text: "", err: "", t0: Date.now(), ms: 0, source: "" });
+  track("demo_start", { agentId: a.id });
+
+  clearInterval(RUN.tick);
+  RUN.tick = setInterval(() => {
+    RUN.ms = Date.now() - RUN.t0;
+    const el = $("#timer"); if (el) el.textContent = `${(RUN.ms / 1000).toFixed(1)}s / ${LIMIT_S}s`;
+    if (RUN.ms > LIMIT_S * 1000) { try { RUN.ctl.abort(); } catch (e) { } }
+  }, 100);
+
+  // 큐 대기 (D-07: p95 10초 이내) — 프로토타입에서는 짧게 시뮬레이션한다.
+  await new Promise(r => setTimeout(r, 420 + Math.random() * 520));
+  if (RUN.ctl.signal.aborted) return finishRun(a, sid, "fail", "사용자가 실행을 취소했습니다.");
+  setRun({ state: "running" });
+
+  S.quota.used++; save();
+
+  if (S.sample) {
+    try {
+      const res = await S.sample(buildPrompt(a, vals), {
+        modelTier: "default", signal: RUN.ctl.signal,
+        onText: ({ text }) => { RUN.text = text; RUN.source = "live"; paintOut(); }
+      });
+      RUN.text = (res && res.text) || RUN.text;
+      RUN.source = "live";
+      return finishRun(a, sid, "done", "");
+    } catch (e) {
+      if (e && e.text) { RUN.text = e.text; RUN.source = "live"; }
+      if (RUN.ctl.signal.aborted) return finishRun(a, sid, "fail", `실행 제한 시간 ${LIMIT_S}초를 초과했거나 취소되었습니다.`);
+      if (e && e.code === "rate_limited") return finishRun(a, sid, "fail", "요청이 일시적으로 제한되었습니다. 잠시 후 다시 실행해 주세요.");
+      if (e && e.code === "not_granted") { S.sample = null; return scripted(a, sid); }
+      return finishRun(a, sid, "fail", "실행 중 오류가 발생했습니다. 다시 실행하거나 입력을 줄여 보세요.");
+    }
+  }
+  return scripted(a, sid);
+}
+
+/** sample 역량이 없는 환경에서도 체험 흐름이 끊기지 않도록 준비된 응답을 재생한다. */
+async function scripted(a, sid) {
+  RUN.source = "scripted";
+  const full = a.ex.out;
+  RUN.text = "";
+  for (let i = 0; i < full.length; i += 3) {
+    if (RUN.ctl.signal.aborted) return finishRun(a, sid, "fail", "실행이 취소되었습니다.");
+    RUN.text = full.slice(0, i + 3); paintOut();
+    await new Promise(r => setTimeout(r, 11));
+  }
+  RUN.text = full; paintOut();
+  return finishRun(a, sid, "done", "");
+}
+
+function finishRun(a, sid, state, err) {
+  clearInterval(RUN.tick);
+  RUN.ms = RUN.ms || (Date.now() - RUN.t0);
+  const tEl = $("#timer"); if (tEl) tEl.textContent = `${(RUN.ms / 1000).toFixed(1)}s / ${LIMIT_S}s`;
+  setRun({ state: state === "done" ? "done" : "fail", err: err || "" });
+  const rec = {
+    id: sid, agentId: a.id, agentName: a.name, at: Date.now(),
+    ms: RUN.ms, state, chars: RUN.text.length, source: RUN.source, reviewed: false
+  };
+  S.sessions.unshift(rec); save();
+  track("demo_done", { agentId: a.id, state, ms: Math.round(RUN.ms), source: RUN.source });
+  flush();
+  if (state === "done" && !S.tasks.T2) markTask("T2", "ok", true);
+  paintRun();
+}
+
+function cancelRun() { try { RUN.ctl && RUN.ctl.abort(); } catch (e) { } }
+
+/* ---------- 10. 과제 추적 ---------- */
+function markTask(id, val, silent) {
+  S.tasks[id] = val; save(); track("task_mark", { task: id, result: val });
+  if (!silent) toast(val === "ok" ? "과제 완료로 표시했습니다." : val === "no" ? "실패로 표시했습니다. 피드백에 남겨 주세요." : "건너뛴 과제로 표시했습니다.");
+  paintFab();
+}
+
+/* ---------- 11. 차트 (SVG, 호버 포함) ---------- */
+const C_GOOD = "#0E8F7E", C_BAD = "#C2415A", C_BRAND = "#2B4BF2", C_WARN = "#C47A0E";
+
+/** 일별 실행 추이 — 완주/실패 누적 막대. 축은 하나만 쓴다. */
+function chartRuns(days, id) {
+  const W = 720, H = 196, PL = 38, PR = 8, PT = 12, PB = 26;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const max = Math.max(4, ...days.map(d => d.ok + d.no));
+  const step = iw / days.length, bw = Math.min(26, step * .62);
+  const y = v => PT + ih - (v / max) * ih;
+  const ticks = [0, Math.round(max / 2), max];
+  let g = ticks.map(t => `<line x1="${PL}" x2="${W - PR}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#EEF0F6" stroke-width="1"/>
+    <text x="${PL - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#9AA2B8" font-family="ui-monospace,monospace">${t}</text>`).join("");
+  let bars = "";
+  days.forEach((d, i) => {
+    const cx = PL + step * i + step / 2, x = cx - bw / 2;
+    const tot = d.ok + d.no;
+    const hOk = (d.ok / max) * ih, hNo = (d.no / max) * ih;
+    const yNoTop = PT + ih - hOk - hNo;
+    const r = 4;
+    // 완주 — 베이스라인 고정, 위에 실패가 쌓이면 각진 상단
+    if (d.ok > 0) {
+      const top = PT + ih - hOk, rr = d.no > 0 ? 0 : r;
+      bars += `<path d="M${x} ${PT + ih} L${x} ${top + rr} Q${x} ${top} ${x + rr} ${top} L${x + bw - rr} ${top} Q${x + bw} ${top} ${x + bw} ${top + rr} L${x + bw} ${PT + ih} Z" fill="${C_GOOD}"/>`;
+    }
+    // 실패 — 2px 간격을 두고 위에 쌓는다
+    if (d.no > 0) {
+      const top = yNoTop, bot = PT + ih - hOk - 2;
+      bars += `<path d="M${x} ${Math.max(top + r, bot)} L${x} ${top + r} Q${x} ${top} ${x + r} ${top} L${x + bw - r} ${top} Q${x + bw} ${top} ${x + bw} ${top + r} L${x + bw} ${Math.max(top + r, bot)} Z" fill="${C_BAD}"/>`;
+    }
+    bars += `<rect class="hb" x="${PL + step * i}" y="${PT}" width="${step}" height="${ih}" fill="transparent"
+      data-l="${esc(d.label)}" data-ok="${d.ok}" data-no="${d.no}" data-t="${tot}"/>`;
+    if (i % Math.ceil(days.length / 7) === 0 || i === days.length - 1)
+      bars += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#9AA2B8">${esc(d.label)}</text>`;
+  });
+  return `<div class="ch-lg">
+      <span><i class="sw" style="background:${C_GOOD}"></i>완주 ${nf(days.reduce((s, d) => s + d.ok, 0))}건</span>
+      <span><i class="sw" style="background:${C_BAD}"></i>실패·중단 ${nf(days.reduce((s, d) => s + d.no, 0))}건</span>
+    </div>
+    <div class="ch-wrap" id="${id}">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto" role="img" aria-label="일별 데모 실행 추이">
+        ${g}<line x1="${PL}" x2="${W - PR}" y1="${PT + ih}" y2="${PT + ih}" stroke="#E2E5EE" stroke-width="1"/>${bars}
+      </svg><div class="tip" id="${id}-tip"></div>
+    </div>`;
+}
+
+/** 3축 평균 — 가로 막대. 한 계열이므로 범례 없이 제목이 계열을 지칭한다. */
+function chartAxes(ax, id) {
+  const rows = [["유용성", ax.useful], ["정확성", ax.accurate], ["사용성", ax.usable]];
+  return `<div id="${id}">` + rows.map(([l, v]) => `
+    <div class="axis" style="grid-template-columns:72px minmax(0,1fr) 44px;padding:9px 0">
+      <span class="sm dim">${l}</span>
+      <span class="bar" style="height:8px;margin:0"><i style="width:${(v / 5 * 100).toFixed(1)}%;background:${C_BRAND}"></i></span>
+      <b class="num sm" style="text-align:right">${n1(v)}</b>
+    </div>`).join("") + `</div>`;
+}
+
+function tileHTML(label, val, unit, delta, dcolor) {
+  return `<div class="tile"><div class="tile-l">${esc(label)}</div>
+    <div class="tile-v">${val}${unit ? `<small>${esc(unit)}</small>` : ""}</div>
+    ${delta ? `<div class="tile-d" style="color:${dcolor || "var(--ink3)"}">${esc(delta)}</div>` : ""}</div>`;
+}
+
+function bindChart(id) {
+  const wrap = $("#" + id); if (!wrap) return;
+  const tip = $("#" + id + "-tip"); if (!tip) return;
+  wrap.querySelectorAll(".hb").forEach(r => {
+    r.addEventListener("mouseenter", e => {
+      const d = e.target.dataset;
+      tip.innerHTML = `${esc(d.l)}<br>실행 <b>${d.t}</b>건 · 완주 <b>${d.ok}</b> · 실패 <b>${d.no}</b>`;
+      tip.style.opacity = "1";
+    });
+    r.addEventListener("mousemove", e => {
+      const b = wrap.getBoundingClientRect();
+      tip.style.left = Math.min(b.width - 170, Math.max(0, e.clientX - b.left - 80)) + "px";
+      tip.style.top = Math.max(0, e.clientY - b.top - 54) + "px";
+    });
+    r.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+  });
+}
+
+/** 개발자 대시보드용 일별 시계열 — Agent 통계에서 결정적으로 생성한다. */
+function dailyFor(agents, nDays) {
+  const r = rng(agents.reduce((s, a) => s + a.seed, 7));
+  const out = [];
+  const totalPerDay = agents.reduce((s, a) => s + a.sessions, 0) / 120;
+  for (let i = nDays - 1; i >= 0; i--) {
+    const d = new Date(NOW - i * DAY);
+    const wk = d.getDay() === 0 || d.getDay() === 6 ? .55 : 1;
+    const tot = Math.max(0, Math.round(totalPerDay * wk * (.6 + r() * .9)));
+    const cr = agents.reduce((s, a) => s + a.compRate, 0) / Math.max(1, agents.length);
+    const ok = Math.round(tot * clamp(cr + (r() - .5) * .14, .5, .99));
+    out.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, ok, no: Math.max(0, tot - ok) });
+  }
+  return out;
+}
+
+/* ---------- 12. 공통 컴포넌트 ---------- */
+function starRow(v, size) {
+  const full = Math.round(v);
+  return `<span style="color:#E8A317;font-size:${size || 13}px;letter-spacing:.5px" aria-hidden="true">${"★".repeat(full)}${"☆".repeat(5 - full)}</span>`;
+}
+function moveHTML(m) {
+  if (m === null || m === undefined) return `<span class="mv mv-f" title="신규 진입">new</span>`;
+  if (m > 0) return `<span class="mv mv-u" title="4주 전 대비 ${m}계단 상승">▲${m}</span>`;
+  if (m < 0) return `<span class="mv mv-d" title="4주 전 대비 ${-m}계단 하락">▼${-m}</span>`;
+  return `<span class="mv mv-f" title="변동 없음">—</span>`;
+}
+function agentCard(a) {
+  const s = scoreOf(a, reviewsOf(a.id), NOW);
+  return `<button class="acard" data-go="#/agent/${a.id}">
+    <div class="acard-t">
+      <span class="ic">${catIc(a.cat)}</span>
+      <span class="stack" style="min-width:0">
+        <h4>${esc(a.name)}</h4>
+        <span class="xs muted">${esc(catName(a.cat))} · ${esc(a.dev)}</span>
+      </span>
+    </div>
+    <p class="acard-s">${esc(a.summary)}</p>
+    <div class="acard-m">
+      ${s.thin
+      ? `<span class="bdg bdg-warn">표본 ${s.n}건 · 순위 미산정</span>`
+      : `<span class="rating">${starRow(s.stars)}<span class="num">${n1(s.stars)}</span><span class="xs muted" style="font-weight:500">(${nf(s.n)})</span></span>`}
+      <span class="bdg bdg-out">v${esc(a.ver)}</span>
+    </div>
+  </button>`;
+}
+
+function standingsTable(catId, limit, compact) {
+  const { ranked, thin } = standings(catId);
+  const rows = (limit ? ranked.slice(0, limit) : ranked);
+  if (!rows.length) return `<div class="empty"><h3>아직 순위를 산정할 Agent가 없습니다</h3>
+    <p>평가 ${RANK.MINSAMPLE}건을 넘긴 Agent가 이 분야에 아직 없습니다. 신규·주목 레일에서 먼저 체험해 보세요.</p></div>`;
+  return `<div class="scrollx"><table class="stt">
+    <thead><tr>
+      <th class="rk">순위</th><th>Agent</th>
+      <th class="r">점수</th>${compact ? "" : `<th class="r">베이즈 평균</th><th class="r">완주율</th>`}
+      <th class="r last">평가</th>
+    </tr></thead><tbody>
+    ${rows.map(x => `<tr data-go="#/agent/${x.a.id}">
+      <td class="rk"><span class="rk-in"><span class="rk-n">${x.rank}</span>${moveHTML(x.move)}</span></td>
+      <td><div class="ag-nm">${esc(x.a.name)}</div><div class="ag-sub">${esc(catName(x.a.cat))} · ${esc(x.a.dev)} · v${esc(x.a.ver)}</div></td>
+      <td class="r"><span class="score">${n2(x.s.score)}</span><span class="bar"><i style="width:${(x.s.score / 5 * 100).toFixed(1)}%"></i></span></td>
+      ${compact ? "" : `<td class="r num sm dim">${n2(x.s.bayes)}</td><td class="r num sm dim">${Math.round(x.a.compRate * 100)}%</td>`}
+      <td class="r last"><span class="num sm">${nf(x.s.n)}</span>${x.s.excluded ? `<div class="xs" style="color:var(--warn)">제외 ${x.s.excluded}</div>` : ""}</td>
+    </tr>`).join("")}
+    </tbody></table></div>
+    ${thin.length && !limit ? `<div style="padding:14px 18px;border-top:1px solid var(--line);background:var(--field)">
+      <div class="sm dim" style="margin-bottom:9px"><b>표본 부족 ${thin.length}개</b> — 평가 ${RANK.MINSAMPLE}건 미만이라 순위를 부여하지 않았습니다. 아래 신규·주목 레일에서 체험할 수 있습니다.</div>
+      <div class="chiprow">${thin.map(x => `<button class="chip" data-go="#/agent/${x.a.id}">${esc(x.a.name)} <span class="num xs muted">${x.s.n}건</span></button>`).join("")}</div>
+    </div>` : ""}`;
+}
+
+/* ---------- 13. 화면 01 홈 ---------- */
+function vHome() {
+  const { ranked, thin } = standings("all");
+  const pub = S.agents.filter(a => a.status === "published");
+  const totSess = pub.reduce((s, a) => s + a.sessions, 0);
+  const totRv = pub.reduce((s, a) => s + reviewsOf(a.id).length, 0);
+  const season = { name: "2026 하반기 시즌", week: 3 };
+  const spotlight = thin.slice(0, 4);
+  const newish = pub.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+
+  return `
+  <section class="hero"><div class="wrap">
+    <div class="hero-top">
+      <div class="hero-ttl">
+        <div class="season"><span class="season-pill"><i class="season-dot"></i>${season.name}</span>
+          <span class="sm muted">${season.week}주차 · 순위는 매일 09:00 갱신</span></div>
+        <h1>직접 써보고 매긴 순위</h1>
+        <p>설치 없이 브라우저에서 AI Agent를 체험하고, 체험한 사람만 평가합니다. 광고로는 순위를 살 수 없습니다.</p>
+      </div>
+      <div class="rowb-w">
+        <button class="btn btn-ink btn-lg" data-go="#/standings">전체 순위표</button>
+        <button class="btn btn-lg" data-go="#/explore">Agent 탐색</button>
+      </div>
+    </div>
+    <div class="hero-grid">
+      <div class="stand">
+        <div class="stand-hd"><h3>종합 순위</h3>
+          <span class="xs muted">${RANK.VERSION} · 표본 ${RANK.MINSAMPLE}건 이상</span></div>
+        ${standingsTable("all", 6, true)}
+        <div style="padding:11px 18px;border-top:1px solid var(--line)">
+          <button class="btn btn-sm" data-go="#/standings">카테고리별 순위와 산식 보기</button>
+        </div>
+      </div>
+      <div class="stack" style="gap:14px">
+        <div class="sstat">
+          <div class="sstat-hd">이번 시즌 누적</div>
+          <div class="sstat-b">
+            <div class="srow"><span class="srow-l">게시된 Agent</span><span class="srow-v">${nf(pub.length)}<small>개</small></span></div>
+            <div class="srow"><span class="srow-l">체험 세션</span><span class="srow-v">${nf(totSess)}<small>회</small></span></div>
+            <div class="srow"><span class="srow-l">등록된 평가</span><span class="srow-v">${nf(totRv)}<small>건</small></span></div>
+            <div class="srow"><span class="srow-l">순위 산정 대상</span><span class="srow-v">${nf(ranked.length)}<small>/ ${pub.length}</small></span></div>
+          </div>
+        </div>
+        ${S.role === "guest" ? `<div class="notice notice-i"><div>
+          <b>체험은 로그인 후 가능합니다.</b><br>탐색과 순위 열람은 로그인 없이 쓸 수 있습니다.
+          <div style="margin-top:9px"><button class="btn btn-sm btn-pri" data-act="login">로그인</button></div></div></div>`
+      : `<div class="sstat"><div class="sstat-hd">내 체험 쿼터</div><div class="sstat-b">
+          <div class="srow"><span class="srow-l">오늘 남은 세션</span><span class="srow-v">${S.quota.limit - S.quota.used}<small>/ ${S.quota.limit}</small></span></div>
+          <div class="srow"><span class="srow-l">실행 제한 시간</span><span class="srow-v">${LIMIT_S}<small>초</small></span></div>
+        </div></div>`}
+      </div>
+    </div>
+  </div></section>
+
+  <div class="wrap">
+    <section class="sec" style="padding-bottom:0">
+      <div class="srch">
+        <span class="srch-f">
+          <span class="srch-ic">⌕</span>
+          <input id="q" placeholder="무엇을 맡기고 싶으세요? 예) 계약서에서 불리한 조항 찾기" autocomplete="off">
+        </span>
+        <button class="btn btn-ink btn-lg" data-act="search">검색</button>
+      </div>
+      <div class="sugg"><span>자주 찾는 작업</span>
+        ${["코드 리뷰", "회의록 정리", "SQL 작성", "계약서 검토", "고객 문의 분류"].map(k => `<button data-q="${esc(k)}">${esc(k)}</button>`).join("")}
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:8px">
+      <div class="sec-hd"><div><h2>신규·주목</h2>
+        <p>평가 ${RANK.MINSAMPLE}건을 넘지 않아 순위에 들지 않은 Agent입니다. 순위와 섞지 않고 따로 노출합니다.</p></div></div>
+      <div class="grid g4">${(spotlight.length ? spotlight.map(x => x.a) : newish).map(agentCard).join("")}</div>
+    </section>
+
+    <section class="sec" style="padding-top:12px">
+      <div class="sec-hd"><div><h2>카테고리</h2></div></div>
+      <div class="grid g3">
+        ${CATS.map(c => {
+        const list = S.agents.filter(a => a.status === "published" && a.cat === c.id);
+        const top = standings(c.id).ranked[0];
+        return `<button class="acard" data-go="#/standings?c=${c.id}">
+            <div class="acard-t"><span class="ic">${c.ic}</span>
+              <span class="stack"><h4>${esc(c.name)}</h4><span class="xs muted">${list.length}개 Agent</span></span></div>
+            ${top ? `<p class="acard-s">1위 · ${esc(top.a.name)} <span class="num">${n2(top.s.score)}</span></p>` : `<p class="acard-s muted">아직 순위 산정 전입니다.</p>`}
+          </button>`;
+      }).join("")}
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:12px">
+      <div class="ad-rail">
+        <div class="spread" style="margin-bottom:12px">
+          <div class="rowb"><span class="bdg bdg-ad">AD</span><b class="sm">스폰서 노출</b></div>
+          <span class="xs muted">순위 점수에 반영되지 않습니다 (ADR-04)</span>
+        </div>
+        <div class="grid g3">
+          ${[["팀 단위 Agent 도입 상담", "기업 구독 사전 신청"], ["LLM API 크레딧 지원", "파트너 프로그램"], ["하반기 시상 후원사 모집", "시상 프로그램"]]
+        .map(([t, s]) => `<div class="card card-p" style="background:#fff"><h4 class="sm">${esc(t)}</h4>
+            <p class="xs muted" style="margin-top:5px">${esc(s)}</p></div>`).join("")}
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---------- 14. 화면 02 탐색 ---------- */
+function vExplore(params) {
+  const q = (params.get("q") || "").trim();
+  const cat = params.get("c") || "all";
+  const sort = params.get("s") || "rel";
+  const runnable = params.get("r") === "1";
+  let list = S.agents.filter(a => a.status === "published");
+  if (cat !== "all") list = list.filter(a => a.cat === cat);
+  if (runnable) list = list.filter(a => a.runtime === "prompt-v1");
+  if (q) {
+    const t = q.toLowerCase();
+    list = list.filter(a => (a.name + a.summary + a.desc + a.tags.join(" ") + a.dev).toLowerCase().includes(t));
+  }
+  const withS = list.map(a => ({ a, s: scoreOf(a, reviewsOf(a.id), NOW) }));
+  const sorters = {
+    rel: (x, y) => y.s.score - x.s.score,
+    rating: (x, y) => y.s.stars - x.s.stars,
+    reviews: (x, y) => y.s.n - x.s.n,
+    new: (x, y) => y.a.createdAt - x.a.createdAt
+  };
+  withS.sort(sorters[sort] || sorters.rel);
+  const mk = (k, v, label) => {
+    const p = new URLSearchParams(params); p.set(k, v);
+    return `<button class="chip" aria-pressed="${String(params.get(k) === v || (!params.get(k) && (k === "c" ? v === "all" : v === "rel")))}" data-go="#/explore?${p}">${esc(label)}</button>`;
+  };
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>Agent 탐색</h2>
+      <p>게시 승인된 Agent만 검색됩니다. 검수 대기·비공개 Agent는 결과에 포함되지 않습니다.</p></div></div>
+    <div class="srch">
+      <span class="srch-f"><span class="srch-ic">⌕</span>
+        <input id="q" value="${esc(q)}" placeholder="하고 싶은 작업이나 Agent 이름" autocomplete="off"></span>
+      <button class="btn btn-ink btn-lg" data-act="search">검색</button>
+    </div>
+    <div class="stack" style="gap:9px;margin-bottom:22px">
+      <div class="chiprow">${mk("c", "all", "전체")}${CATS.map(c => mk("c", c.id, c.name)).join("")}</div>
+      <div class="chiprow" style="align-items:center">
+        <span class="xs muted" style="margin-right:3px">정렬</span>
+        ${mk("s", "rel", "관련도·점수")}${mk("s", "rating", "평점")}${mk("s", "reviews", "평가 수")}${mk("s", "new", "최신 등록")}
+        <span style="width:9px"></span>
+        ${(() => { const p = new URLSearchParams(params); p.set("r", runnable ? "0" : "1"); return `<button class="chip" aria-pressed="${runnable}" data-go="#/explore?${p}">지금 실행 가능만</button>`; })()}
+      </div>
+    </div>
+    <div class="spread" style="margin-bottom:14px">
+      <span class="sm dim"><b class="num">${withS.length}</b>개 결과${q ? ` · "${esc(q)}"` : ""}</span>
+      ${q || cat !== "all" || runnable ? `<button class="btn btn-sm btn-q" data-go="#/explore">조건 초기화</button>` : ""}
+    </div>
+    ${withS.length ? `<div class="grid g3">${withS.map(x => agentCard(x.a)).join("")}</div>`
+      : `<div class="card"><div class="empty"><h3>조건에 맞는 Agent가 없습니다</h3>
+        <p>검색어를 줄이거나 카테고리 필터를 해제해 보세요. 비슷한 작업을 다른 이름으로 등록한 Agent가 있을 수 있습니다.</p>
+        <button class="btn" data-go="#/explore">조건 초기화</button></div></div>`}
+  </section></div>`;
+}
+
+/* ---------- 15. 화면 03 랭킹 ---------- */
+function vStandings(params) {
+  const cat = params.get("c") || "all";
+  const { ranked } = standings(cat);
+  const top = ranked[0];
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>카테고리별 순위</h2>
+      <p>체험을 완료한 사용자의 평가만 집계합니다. 표본 수와 시간 감쇠를 반영하므로 평점이 높아도 평가가 적으면 상위에 오르지 않습니다.</p></div>
+      <span class="bdg bdg-out">${RANK.VERSION} · 2026-11-05 09:00 갱신</span></div>
+
+    <div class="chiprow" style="margin-bottom:20px">
+      <button class="chip" aria-pressed="${cat === "all"}" data-go="#/standings">종합</button>
+      ${CATS.map(c => `<button class="chip" aria-pressed="${cat === c.id}" data-go="#/standings?c=${c.id}">${esc(c.name)}</button>`).join("")}
+    </div>
+
+    <div class="grid g2" style="margin-bottom:20px;align-items:start">
+      <div class="stand">
+        <div class="stand-hd"><h3>${cat === "all" ? "종합" : esc(catName(cat))} 순위</h3>
+          <span class="xs muted">${ranked.length}개 산정</span></div>
+        ${standingsTable(cat)}
+      </div>
+      <div class="stack" style="gap:14px">
+        <div class="card card-p">
+          <h3 style="margin-bottom:11px">점수를 어떻게 계산하나</h3>
+          <div class="ex"><div class="ex-h">${RANK.VERSION}</div><div class="ex-b">점수 = 베이즈평균 × 완주율보정 × 최근성보정
+
+베이즈평균 = (C×m + Σ 평가ᵢ×wᵢ) / (C + Σ wᵢ)
+  m = ${RANK.m}  (사전 평균)
+  C = ${RANK.C}    (사전 가중 표본)
+  wᵢ = 0.5^(경과일 / ${RANK.HALF})   시간 감쇠
+
+완주율보정 = 0.7 + 0.3 × (완주 / 시작)
+최근성보정 = 0.85 + 0.15 × (최근 30일 평가 비중)</div></div>
+          <div class="stack" style="gap:9px;margin-top:14px">
+            <div class="notice notice-n"><div><b>평가 ${RANK.MINSAMPLE}건 미만은 순위를 부여하지 않습니다.</b><br>
+              평점 5.0에 평가 3건인 Agent가 1위가 되는 것을 막기 위한 장치입니다. 대신 신규·주목 레일에 별도로 노출합니다.</div></div>
+            <div class="notice notice-g"><div><b>유료 노출은 점수에 들어가지 않습니다.</b><br>
+              스폰서 영역은 순위표 밖에 AD 라벨과 함께 표시하며, 순위표 행 사이에 끼워 넣지 않습니다.</div></div>
+            <div class="notice notice-w"><div><b>어뷰징 의심 평가는 가중치 0으로 집계에서 제외합니다.</b><br>
+              체험하지 않은 평가, 미완주 세션의 평가, 단기 집중 투고가 대상입니다. 원본은 보존하고 검토 큐에 올립니다.</div></div>
+          </div>
+        </div>
+        ${top ? `<div class="card card-p">
+          <div class="xs muted" style="margin-bottom:7px">1위 점수 구성</div>
+          <h3 style="margin-bottom:12px">${esc(top.a.name)} <span class="num" style="font-size:19px">${n2(top.s.score)}</span></h3>
+          <table class="tbl" style="font-size:13.5px">
+            <tr><td class="dim">베이즈 평균</td><td class="r num">${n2(top.s.bayes)}</td></tr>
+            <tr><td class="dim">완주율 보정</td><td class="r num">×${n2(top.s.comp)}</td></tr>
+            <tr><td class="dim">최근성 보정</td><td class="r num">×${n2(top.s.rec)}</td></tr>
+            <tr><td class="dim">유효 평가 / 제외</td><td class="r num">${top.s.n} / ${top.s.excluded}</td></tr>
+            <tr><td class="dim">최근 30일 평가</td><td class="r num">${top.s.recent}건</td></tr>
+          </table>
+          <div class="rowb" style="margin-top:13px">
+            <button class="btn btn-sm" data-go="#/agent/${top.a.id}">상세 보기</button>
+            <button class="btn btn-sm btn-pri" data-go="#/demo/${top.a.id}">데모 실행</button>
+          </div>
+        </div>` : ""}
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 16. 화면 04 Agent 상세 ---------- */
+function vAgent(id) {
+  const a = S.agents.find(x => x.id === id);
+  if (!a) return notFound("Agent");
+  const rv = reviewsOf(a.id);
+  const s = scoreOf(a, rv, NOW);
+  const { ranked } = standings(a.cat);
+  const myRank = ranked.find(x => x.a.id === a.id);
+  const ax = ["useful", "accurate", "usable"].reduce((o, k) => {
+    const v = rv.filter(r => !r.excluded);
+    o[k] = v.length ? v.reduce((t, r) => t + r.ax[k], 0) / v.length : 0; return o;
+  }, {});
+  const dist = [5, 4, 3, 2, 1].map(st => ({ st, c: rv.filter(r => r.stars === st && !r.excluded).length }));
+  const maxd = Math.max(1, ...dist.map(d => d.c));
+  const fav = S.fav.includes(a.id);
+  const mySess = S.sessions.filter(x => x.agentId === a.id && x.state === "done");
+  const myRv = S.extraReviews.find(r => r.agentId === a.id);
+
+  return `<div class="wrap"><section class="sec">
+    <div class="rowb-w" style="margin-bottom:16px">
+      <button class="btn btn-sm btn-q" data-back>← 뒤로</button>
+      <span class="xs muted">${esc(catName(a.cat))}</span>
+    </div>
+    <div class="det">
+      <div>
+        <div class="det-hd">
+          <span class="ic-lg">${catIc(a.cat)}</span>
+          <div style="min-width:0;flex:1">
+            <div class="rowb-w" style="margin-bottom:6px">
+              ${a.status === "published" ? `<span class="bdg bdg-good">게시 중</span>` : `<span class="bdg bdg-warn">${esc(a.status)}</span>`}
+              <span class="bdg bdg-out">v${esc(a.ver)}</span>
+              <span class="bdg">${esc(a.runtime)}</span>
+              ${myRank ? `<span class="bdg bdg-brand">${esc(catName(a.cat))} ${myRank.rank}위</span>` : `<span class="bdg bdg-warn">표본 ${s.n}건 · 순위 미산정</span>`}
+            </div>
+            <h1 style="font-size:28px">${esc(a.name)}</h1>
+            <p class="dim" style="margin-top:8px;max-width:60ch">${esc(a.summary)}</p>
+          </div>
+        </div>
+
+        <div class="card card-p" style="margin:22px 0">
+          <h3 style="margin-bottom:10px">무엇을 하는 Agent인가</h3>
+          <p style="color:var(--ink2);max-width:72ch">${esc(a.desc)}</p>
+          <div class="chiprow" style="margin-top:14px">
+            ${a.tags.map(t => `<span class="bdg">#${esc(t)}</span>`).join("")}
+          </div>
+        </div>
+
+        <div class="card card-p" style="margin-bottom:22px">
+          <h3 style="margin-bottom:12px">입력과 출력 예시</h3>
+          <div class="kv" style="margin-bottom:14px">
+            <dt>입력 항목</dt><dd>${a.inputs.map(f => `${esc(f.label)}${f.req ? '<span class="req">*</span>' : ""}`).join(", ")}</dd>
+            <dt>출력 형태</dt><dd>${a.out === "text" ? "서술형 텍스트" : esc(a.out)}</dd>
+            <dt>실행 제한</dt><dd>${LIMIT_S}초 · 출력 32,000자</dd>
+          </div>
+          <div class="grid g2">
+            <div class="ex"><div class="ex-h">입력 예시</div><div class="ex-b">${esc(a.ex.in)}</div></div>
+            <div class="ex"><div class="ex-h">출력 예시</div><div class="ex-b">${esc(a.ex.out)}</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:22px">
+          <div class="card-p" style="padding-bottom:0">
+            <div class="spread" style="margin-bottom:14px">
+              <h3>평가와 리뷰</h3>
+              <span class="xs muted">유효 ${nf(s.n)}건${s.excluded ? ` · 집계 제외 ${s.excluded}건` : ""}</span>
+            </div>
+            <div class="grid g2" style="gap:22px;margin-bottom:6px">
+              <div>
+                <div class="rowb" style="gap:14px;margin-bottom:12px">
+                  <div><div class="num" style="font-size:38px;font-weight:700;letter-spacing:-.03em">${n1(s.stars)}</div>
+                    ${starRow(s.stars, 16)}</div>
+                  <div class="dist" style="flex:1">
+                    ${dist.map(d => `<span class="num">${d.st}</span>
+                      <span class="bar" style="margin:0;height:7px"><i style="width:${(d.c / maxd * 100).toFixed(1)}%;background:#E8A317"></i></span>
+                      <span class="num muted">${d.c}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="xs muted" style="margin-bottom:3px">항목별 평균</div>
+                ${chartAxes(ax, "ax-" + a.id)}
+              </div>
+            </div>
+          </div>
+          <hr class="rule">
+          <div class="card-p">
+            ${myRv ? `<div class="notice notice-g" style="margin-bottom:14px"><div><b>내 평가가 등록되어 있습니다.</b>
+              ${starRow(myRv.stars)} ${ago(myRv.at)}</div></div>` : ""}
+            ${rv.filter(r => r.body).slice(0, 6).map(r => `
+              <div class="rv">
+                <div class="rv-h">
+                  <span class="av">${esc(r.user.slice(0, 1))}</span>
+                  <b class="sm">${esc(r.user)}</b>
+                  ${starRow(r.stars)}
+                  <span class="xs muted">${ago(r.at)}</span>
+                  ${r.mine ? `<span class="bdg bdg-brand">내 평가</span>` : ""}
+                  ${r.excluded ? `<span class="bdg bdg-warn">집계 제외</span>` : ""}
+                  <button class="btn btn-sm btn-q xs" style="margin-left:auto" data-act="report-rv" data-id="${r.id}">신고</button>
+                </div>
+                <p class="rv-b">${esc(r.body)}</p>
+                <div class="rv-ax"><span>유용성 <b>${r.ax.useful}</b></span><span>정확성 <b>${r.ax.accurate}</b></span><span>사용성 <b>${r.ax.usable}</b></span></div>
+              </div>`).join("") || `<p class="sm muted">아직 서술형 리뷰가 없습니다.</p>`}
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card card-p">
+          <h3 style="margin-bottom:4px">지금 체험해 보기</h3>
+          <p class="sm muted" style="margin-bottom:14px">설치 없이 브라우저에서 실행됩니다.</p>
+          <button class="btn btn-pri btn-lg" style="width:100%" data-go="#/demo/${a.id}">데모 실행</button>
+          <div class="rowb" style="margin-top:9px;gap:7px">
+            <button class="btn btn-sm" style="flex:1" data-act="fav" data-id="${a.id}">${fav ? "관심 해제" : "관심 등록"}</button>
+            <button class="btn btn-sm" style="flex:1" data-go="#/review/${a.id}">평가 남기기</button>
+          </div>
+          ${S.role !== "guest" ? `<div class="xs muted" style="margin-top:11px">오늘 남은 세션 <b class="num">${S.quota.limit - S.quota.used}</b> / ${S.quota.limit} · 실행 제한 ${LIMIT_S}초</div>` : ""}
+          ${mySess.length ? `<div class="xs" style="margin-top:9px;color:var(--good)">이 Agent를 ${mySess.length}회 체험했습니다.</div>` : ""}
+        </div>
+
+        <div class="card card-p">
+          <div class="xs muted" style="margin-bottom:9px">순위 점수</div>
+          <div class="rowb" style="gap:9px;margin-bottom:11px">
+            <span class="num" style="font-size:27px;font-weight:700;letter-spacing:-.03em">${n2(s.score)}</span>
+            ${myRank ? `<span class="bdg bdg-brand">${myRank.rank}위 ${moveHTML(myRank.move)}</span>` : `<span class="bdg bdg-warn">미산정</span>`}
+          </div>
+          <table class="tbl" style="font-size:13px">
+            <tr><td class="dim">베이즈 평균</td><td class="r num">${n2(s.bayes)}</td></tr>
+            <tr><td class="dim">완주율 보정</td><td class="r num">×${n2(s.comp)}</td></tr>
+            <tr><td class="dim">최근성 보정</td><td class="r num">×${n2(s.rec)}</td></tr>
+          </table>
+          ${s.thin ? `<div class="notice notice-w xs" style="margin-top:11px"><div>평가 ${RANK.MINSAMPLE}건을 넘으면 순위가 부여됩니다. ${RANK.MINSAMPLE - s.n}건 남았습니다.</div></div>` : ""}
+        </div>
+
+        <div class="card card-p">
+          <div class="xs muted" style="margin-bottom:9px">안전·개인정보</div>
+          <dl class="kv" style="grid-template-columns:76px minmax(0,1fr);font-size:12.5px">
+            <dt>저장</dt><dd>${esc(a.safety.store)}</dd>
+            <dt>외부 전송</dt><dd>${esc(a.safety.egress)}</dd>
+            <dt>수집 항목</dt><dd>${esc(a.safety.collect)}</dd>
+          </dl>
+          <div class="notice notice-n xs" style="margin-top:11px"><div>개발자가 제출한 내용을 운영자가 검수한 결과입니다. 민감한 실제 데이터는 넣지 않는 것을 권장합니다.</div></div>
+        </div>
+
+        <div class="card card-p">
+          <div class="xs muted" style="margin-bottom:9px">버전 이력</div>
+          ${a.vers.map((v, i) => `<div style="padding:9px 0;border-bottom:${i === a.vers.length - 1 ? "0" : "1px solid var(--line2)"}">
+            <div class="rowb" style="gap:7px"><b class="num sm">v${esc(v.v)}</b>
+              ${i === 0 ? `<span class="bdg bdg-good">현재</span>` : ""}
+              <span class="xs muted" style="margin-left:auto">${dstr(NOW - v.d * DAY)}</span></div>
+            <p class="xs dim" style="margin-top:3px">${esc(v.note)}</p>
+          </div>`).join("")}
+        </div>
+
+        <div class="card card-p">
+          <div class="xs muted" style="margin-bottom:7px">개발자</div>
+          <div class="rowb"><span class="av">${esc(a.dev.slice(0, 1))}</span><b class="sm">${esc(a.dev)}</b></div>
+          <div class="xs muted" style="margin-top:7px">등록 Agent ${S.agents.filter(x => x.devId === a.devId && x.status === "published").length}개 · 첫 등록 ${dstr(a.createdAt)}</div>
+        </div>
+      </aside>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 17. 화면 05 Demo 실행 ---------- */
+function vDemo(id) {
+  const a = S.agents.find(x => x.id === id);
+  if (!a) return notFound("Agent");
+  const out = S.quota.used >= S.quota.limit;
+  return `<div class="wrap"><section class="sec">
+    <div class="rowb-w" style="margin-bottom:16px">
+      <button class="btn btn-sm btn-q" data-go="#/agent/${a.id}">← ${esc(a.name)}</button>
+    </div>
+    ${out ? `<div class="notice notice-w" style="margin-bottom:16px"><div>
+      <b>오늘 사용 가능한 체험 세션을 모두 사용했습니다.</b><br>
+      사용자당 1일 ${S.quota.limit}세션으로 제한됩니다. 내일 다시 초기화되며, 쿼터는 플랫폼이 실행 비용을 부담하기 때문에 적용됩니다.
+      <div style="margin-top:9px"><button class="btn btn-sm" data-act="resetquota">프로토타입에서 쿼터 초기화</button></div></div></div>` : ""}
+    <div class="demo">
+      <div class="card">
+        <div class="run-hd"><h3 style="font-size:15px">입력</h3>
+          <span class="xs muted">${esc(a.runtime)}</span></div>
+        <div class="card-p">
+          <form id="demoform" novalidate>
+          ${a.inputs.map(f => `
+            <div class="fld">
+              <label for="f-${f.k}">${esc(f.label)}${f.req ? '<span class="req">*</span>' : ""}</label>
+              ${f.type === "textarea"
+      ? `<textarea class="inp" id="f-${f.k}" name="${f.k}" placeholder="${esc(f.ph || "")}" ${f.req ? "required" : ""}></textarea>`
+      : f.type === "select"
+        ? `<select class="inp" id="f-${f.k}" name="${f.k}">${f.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select>`
+        : `<input class="inp" id="f-${f.k}" name="${f.k}" placeholder="${esc(f.ph || "")}" ${f.req ? "required" : ""}>`}
+              <span class="err hide" data-err="${f.k}">필수 항목입니다.</span>
+            </div>`).join("")}
+          </form>
+          <div class="rowb" style="gap:8px">
+            <button class="btn btn-pri" style="flex:1" data-act="run" data-id="${a.id}" ${out ? "disabled" : ""}>실행</button>
+            <button class="btn" data-act="fillex" data-id="${a.id}">예시 채우기</button>
+          </div>
+          <div class="notice notice-n xs" style="margin-top:13px"><div>
+            격리된 실행 환경에서 동작하며 이 Agent는 플랫폼이 관리하는 모델 엔드포인트만 호출합니다.
+            민감한 실제 데이터는 넣지 마세요.</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="run-hd">
+          <div class="rowb" style="gap:10px"><h3 style="font-size:15px">결과</h3><span id="runstate"></span></div>
+          <span class="timer" id="timer">0.0s / ${LIMIT_S}s</span>
+        </div>
+        <div class="out" id="out"></div>
+        <div class="run-ft">
+          <div class="rowb" style="gap:7px">
+            <button class="btn btn-sm" data-act="cancel">실행 취소</button>
+            <button class="btn btn-sm" data-act="run" data-id="${a.id}">다시 실행</button>
+            <button class="btn btn-sm" data-act="copy">결과 복사</button>
+          </div>
+          <button class="btn btn-sm btn-pri hide" id="toreview" data-go="#/review/${a.id}">평가 남기기</button>
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+function paintRun() {
+  const el = $("#runstate"); if (!el) return;
+  const m = {
+    idle: ["state-idle", "대기"],
+    queued: ["state-queued", "큐 대기 중"],
+    running: ["state-run", "실행 중"],
+    done: ["state-done", "완료"],
+    fail: ["state-fail", "실패"]
+  }[RUN.state] || ["state-idle", "대기"];
+  const spin = RUN.state === "queued" || RUN.state === "running";
+  el.innerHTML = `<span class="state ${m[0]}">${spin ? '<i class="pulse"></i>' : ""}${m[1]}${RUN.source === "scripted" && RUN.state === "done" ? " · 준비된 응답" : ""}</span>`;
+  const tr = $("#toreview"); if (tr) tr.classList.toggle("hide", RUN.state !== "done");
+  paintOut();
+}
+function paintOut() {
+  const o = $("#out"); if (!o) return;
+  if (RUN.state === "fail" && RUN.err) {
+    o.innerHTML = `<div class="notice notice-b"><div><b>${esc(RUN.err)}</b><br>
+      입력을 줄이거나 다시 실행해 보세요. 반복되면 잠시 후 시도해 주세요.</div></div>`
+      + (RUN.text ? `<div style="margin-top:14px;opacity:.65">${md(RUN.text)}</div>` : "");
+    return;
+  }
+  if (!RUN.text) { o.innerHTML = RUN.state === "queued" || RUN.state === "running" ? `<span class="muted">모델 응답을 기다리고 있습니다<span class="caret"></span></span>` : ""; return; }
+  o.innerHTML = md(RUN.text) + (RUN.state === "running" ? '<span class="caret"></span>' : "");
+}
+
+/* ---------- 18. 화면 06 평가 작성 ---------- */
+function vReview(id) {
+  const a = S.agents.find(x => x.id === id);
+  if (!a) return notFound("Agent");
+  if (S.role === "guest") return gate("평가를 남기려면 로그인이 필요합니다.", "탐색과 순위 열람은 로그인 없이 가능합니다.");
+  const done = S.sessions.some(x => x.agentId === a.id && x.state === "done");
+  const mine = S.extraReviews.find(r => r.agentId === a.id);
+  if (!done) return `<div class="wrap"><section class="sec">
+    <div class="card" style="max-width:620px;margin:0 auto">
+      <div class="empty">
+        <h3>체험을 완료한 뒤에 평가할 수 있습니다</h3>
+        <p>체험하지 않은 평가가 순위를 흔드는 것을 막기 위해, 데모를 완료한 사용자만 평가를 등록할 수 있습니다.
+          이 규칙은 랭킹 산식의 어뷰징 방지 정책과 연결됩니다.</p>
+        <button class="btn btn-pri" data-go="#/demo/${a.id}">데모 실행하기</button>
+      </div>
+    </div></section></div>`;
+  return `<div class="wrap"><section class="sec">
+    <div class="card" style="max-width:660px;margin:0 auto">
+      <div class="card-p">
+        <div class="rowb-w" style="margin-bottom:4px">
+          <button class="btn btn-sm btn-q" data-go="#/agent/${a.id}">← ${esc(a.name)}</button>
+        </div>
+        <h2 style="margin:10px 0 4px">체험은 어땠나요</h2>
+        <p class="sm muted" style="margin-bottom:22px">평가는 ${esc(catName(a.cat))} 순위에 반영됩니다. 세 항목은 각각 다른 가중치 없이 평균으로 집계됩니다.</p>
+
+        ${mine ? `<div class="notice notice-i" style="margin-bottom:18px"><div>이미 남긴 평가가 있습니다. 제출하면 기존 평가를 갱신합니다.</div></div>` : ""}
+
+        <div class="fld">
+          <label>전체 만족도<span class="req">*</span></label>
+          <div class="stars" id="stars" role="group" aria-label="별점">
+            ${[1, 2, 3, 4, 5].map(i => `<button type="button" data-star="${i}" aria-label="${i}점">★</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="fld">
+          <label>항목별 평가<span class="req">*</span></label>
+          <span class="hint">1 = 전혀 아니다, 5 = 매우 그렇다</span>
+          <div style="margin-top:4px">
+            ${[["useful", "유용성", "맡기려던 일에 실제로 도움이 되었다"],
+      ["accurate", "정확성", "결과에 사실과 다른 내용이 없었다"],
+      ["usable", "사용성", "입력하고 결과를 이해하기 쉬웠다"]].map(([k, t, d]) => `
+              <div class="axis">
+                <span class="axis-l"><b>${t}</b><span>${d}</span></span>
+                <span class="lik" data-ax="${k}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</span>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="fld">
+          <label for="rvbody">무엇이 좋았고 무엇이 아쉬웠나요</label>
+          <span class="hint">별점보다 이 내용이 개발자에게 훨씬 도움이 됩니다. 비워 두어도 제출할 수 있습니다.</span>
+          <textarea class="inp" id="rvbody" style="font-family:var(--font);font-size:14.5px" placeholder="어떤 입력을 넣었고, 결과가 기대와 어떻게 달랐는지 적어 주세요."></textarea>
+        </div>
+
+        <div class="notice notice-n xs" style="margin-bottom:18px"><div>
+          리뷰는 공개되며 작성자 표시 이름이 함께 노출됩니다. 개인정보나 업무상 비밀은 적지 마세요.
+          부적절한 리뷰는 신고로 검토 요청할 수 있습니다.</div></div>
+
+        <div class="rowb" style="gap:9px">
+          <button class="btn btn-pri" data-act="submit-review" data-id="${a.id}">평가 제출</button>
+          <button class="btn btn-q" data-go="#/agent/${a.id}">취소</button>
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 19. 화면 07 마이페이지 ---------- */
+/** 리뷰를 주제별로 묶어 강점·아쉬운 점 상위 3개와 대표 리뷰(가장 최근)를 뽑는다. */
+function fbSummary(a) {
+  const rv = reviewsOf(a.id).filter(r => !r.excluded);
+  const grp = tone => {
+    const m = {};
+    rv.filter(r => r.tone === tone && r.theme).forEach(r => {
+      (m[r.theme] = m[r.theme] || { theme: r.theme, n: 0, quote: r.body, at: r.at }).n++;
+    });
+    return Object.values(m).sort((x, y) => y.n - x.n).slice(0, 3);
+  };
+  const ax = ["useful", "accurate", "usable"].reduce((o, k) => { o[k] = rv.length ? rv.reduce((t, r) => t + r.ax[k], 0) / rv.length : 0; return o; }, {});
+  return { rv, pos: grp("pos"), neg: grp("neg"), ax, s: scoreOf(a, reviewsOf(a.id), NOW) };
+}
+
+function myAgentCard(a) {
+  const f = fbSummary(a);
+  const rank = standings(a.cat).ranked.find(x => x.a.id === a.id);
+  const AXN = { useful: "유용성", accurate: "정확성", usable: "사용성" };
+  const low = f.rv.length ? Object.entries(f.ax).sort((x, y) => x[1] - y[1])[0] : null;
+  const themeRows = (list, tone) => list.length ? list.map(t => `
+      <div style="padding:9px 0;border-bottom:1px solid var(--line2)">
+        <div class="spread"><b class="sm">${esc(t.theme)}</b>
+          <span class="bdg ${tone === "pos" ? "bdg-good" : "bdg-bad"}">${t.n}명</span></div>
+        <p class="xs dim" style="margin-top:4px">“${esc(t.quote)}”</p>
+      </div>`).join("")
+    : `<p class="sm muted" style="padding:9px 0">아직 ${tone === "pos" ? "강점" : "아쉬운 점"}을 언급한 리뷰가 없습니다.</p>`;
+  const st = a.status === "published" ? `<span class="bdg bdg-good">게시 중</span>`
+    : a.status === "rejected" ? `<span class="bdg bdg-bad">반려</span>` : `<span class="bdg bdg-warn">검수 대기</span>`;
+
+  return `<div class="card" style="margin-bottom:16px">
+    <div class="spread" style="padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:14px">
+      <div class="rowb" style="gap:12px;min-width:0">
+        <span class="ic">${catIc(a.cat)}</span>
+        <div class="stack" style="min-width:0">
+          <div class="rowb-w" style="gap:7px"><b style="font-size:16px">${esc(a.name)}</b>${st}<span class="bdg bdg-out">v${esc(a.ver)}</span></div>
+          <span class="xs muted">${esc(catName(a.cat))} · 체험 ${nf(a.sessions || 0)}회 · 완주율 ${a.compRate ? Math.round(a.compRate * 100) + "%" : "—"}</span>
+        </div>
+      </div>
+      <div class="rowb" style="gap:16px">
+        ${f.rv.length ? `<div class="stack" style="align-items:flex-end">
+          <div class="rowb" style="gap:6px"><span class="num" style="font-size:24px;font-weight:700">${n1(f.s.stars)}</span>${starRow(f.s.stars, 14)}</div>
+          <span class="xs muted">유효 평가 ${nf(f.rv.length)}건</span></div>` : `<span class="sm muted">아직 평가 없음</span>`}
+        ${rank ? `<span class="bdg bdg-brand">${esc(catName(a.cat))} ${rank.rank}위</span>`
+      : a.status === "published" ? `<span class="bdg bdg-warn" title="평가 ${RANK.MINSAMPLE}건 이상부터 순위 산정">순위 미산정 · ${Math.max(0, RANK.MINSAMPLE - f.s.n)}건 남음</span>` : ""}
+      </div>
+    </div>
+    ${f.rv.length ? `<div class="card-p">
+      <div class="grid g3" style="gap:22px;align-items:start">
+        <div>
+          <h4 class="sm" style="margin-bottom:4px">항목별 평균</h4>
+          ${chartAxes(f.ax, "my-ax-" + a.id)}
+          ${low ? `<div class="notice notice-n xs" style="margin-top:10px"><div>가장 낮은 항목은 <b>${AXN[low[0]]}</b> (${n1(low[1])}점)입니다.</div></div>` : ""}
+        </div>
+        <div>
+          <h4 class="sm" style="margin-bottom:2px;color:var(--good)">사용자들이 좋아한 점</h4>
+          ${themeRows(f.pos, "pos")}
+        </div>
+        <div>
+          <h4 class="sm" style="margin-bottom:2px;color:var(--bad)">이런 부분이 아쉬워요</h4>
+          ${themeRows(f.neg, "neg")}
+        </div>
+      </div>
+      ${f.neg.length ? `<div class="notice notice-w sm" style="margin-top:16px"><div>
+        <b>다음 버전 개선 제안</b> — '${esc(f.neg[0].theme)}'을(를) 개선하면 가장 많은 사용자(${f.neg[0].n}명)의 아쉬움을 해결할 수 있습니다.</div></div>` : ""}
+    </div>` : `<div class="card-p"><p class="sm muted">${a.status === "published" ? "아직 등록된 평가가 없습니다. 사용자가 체험 후 평가를 남기면 강점과 아쉬운 점이 여기에 정리됩니다." : "관리자 승인 후 게시되면 사용자 평가가 여기에 정리됩니다."}</p></div>`}
+    <div class="rowb-w" style="gap:7px;padding:12px 18px;border-top:1px solid var(--line);background:var(--field)">
+      <button class="btn btn-sm" data-go="#/agent/${a.id}">공개 상세 화면</button>
+      ${a.status === "published" ? `<button class="btn btn-sm" data-go="#/demo/${a.id}">직접 체험해 보기</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function vMe() {
+  if (S.role === "guest") return gate("내 활동을 보려면 로그인이 필요합니다.", "체험 이력과 평가는 계정에 저장됩니다.");
+  const favs = S.agents.filter(a => S.fav.includes(a.id));
+  const mineA = myAgents();
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>내 활동</h2>
+      <p>내가 등록한 Agent의 평가를 확인하고, 체험한 Agent를 다시 찾을 수 있습니다.</p></div></div>
+
+    <div class="sec-hd" style="margin-bottom:12px"><div><h3>내가 등록한 Agent <span class="num muted" style="font-size:15px">${mineA.length}</span></h3>
+      <p>사용자 리뷰를 주제별로 묶어 많이 언급된 강점과 아쉬운 점을 보여줍니다. 숫자는 해당 내용을 언급한 사용자 수입니다.</p></div>
+      <button class="btn btn-pri" data-go="#/dev/new">Agent 등록</button></div>
+    ${mineA.map(myAgentCard).join("")}
+
+    <h3 style="margin:30px 0 14px">내 체험 활동</h3>
+
+    <div class="grid g4" style="margin-bottom:24px">
+      ${tileHTML("체험 세션", nf(S.sessions.length), "회")}
+      ${tileHTML("완주", nf(S.sessions.filter(s => s.state === "done").length), "회")}
+      ${tileHTML("등록한 평가", nf(S.extraReviews.length), "건")}
+      ${tileHTML("오늘 남은 쿼터", nf(S.quota.limit - S.quota.used), "/ " + S.quota.limit)}
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="tbl-c">
+        <div class="spread" style="padding:13px 16px;border-bottom:1px solid var(--line)">
+          <h3 style="font-size:15px">체험 이력</h3>
+          <span class="xs muted">최근 ${Math.min(12, S.sessions.length)}건</span>
+        </div>
+        ${S.sessions.length ? `<div class="scrollx"><table class="tbl">
+          <thead><tr><th>Agent</th><th>상태</th><th class="r">소요</th><th class="r">시점</th><th></th></tr></thead>
+          <tbody>${S.sessions.slice(0, 12).map(x => `<tr>
+            <td><b class="sm">${esc(x.agentName)}</b></td>
+            <td>${x.state === "done" ? `<span class="bdg bdg-good">완주</span>` : `<span class="bdg bdg-bad">중단</span>`}</td>
+            <td class="r num sm">${(x.ms / 1000).toFixed(1)}s</td>
+            <td class="r xs muted">${ago(x.at)}</td>
+            <td class="r">${x.state === "done" ? `<button class="btn btn-sm" data-go="#/review/${x.agentId}">평가</button>` : `<button class="btn btn-sm" data-go="#/demo/${x.agentId}">재실행</button>`}</td>
+          </tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty"><h3>아직 체험한 Agent가 없습니다</h3>
+            <p>순위표에서 1위 Agent부터 눌러 보세요. 설치 없이 바로 실행됩니다.</p>
+            <button class="btn btn-pri" data-go="#/standings">순위표 보기</button></div>`}
+      </div>
+
+      <div class="stack" style="gap:14px">
+        <div class="tbl-c">
+          <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><h3 style="font-size:15px">알림</h3></div>
+          ${S.notif.map(n => `<div style="padding:13px 16px;border-bottom:1px solid var(--line2)">
+            <div class="rowb" style="gap:7px;margin-bottom:4px">
+              <span class="bdg ${n.kind === "update" ? "bdg-brand" : "bdg-warn"}">${n.kind === "update" ? "업데이트" : "순위"}</span>
+              <span class="xs muted">${ago(n.at)}</span></div>
+            <p class="sm">${esc(n.t)}</p>
+            <button class="btn btn-sm" style="margin-top:9px" data-go="#/agent/${n.agentId}">확인</button>
+          </div>`).join("")}
+        </div>
+        <div class="tbl-c">
+          <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><h3 style="font-size:15px">관심 Agent</h3></div>
+          ${favs.length ? favs.map(a => `<div class="spread" style="padding:12px 16px;border-bottom:1px solid var(--line2)">
+            <span class="stack"><b class="sm">${esc(a.name)}</b><span class="xs muted">${esc(catName(a.cat))} · v${esc(a.ver)}</span></span>
+            <button class="btn btn-sm" data-go="#/agent/${a.id}">열기</button></div>`).join("")
+      : `<p class="sm muted" style="padding:16px">관심 등록한 Agent가 없습니다. 상세 화면에서 관심 등록하면 새 버전이 나올 때 알림을 받습니다.</p>`}
+        </div>
+        <div class="card card-p">
+          <h3 style="font-size:15px;margin-bottom:9px">내 데이터</h3>
+          <p class="sm muted" style="margin-bottom:12px">체험 입력과 결과는 30일 뒤 자동 삭제되며, 지금 바로 삭제할 수도 있습니다.</p>
+          <button class="btn btn-sm btn-dgr" data-act="wipe">내 체험 기록 전체 삭제</button>
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 20. 화면 08 개발자 대시보드 ---------- */
+const MYDEV = "d1";
+const myAgents = () => S.agents.filter(a => a.devId === MYDEV || a.mine);
+
+function vDev() {
+  if (!isMember()) return gate("개발자 대시보드는 로그인 후 볼 수 있습니다.", "같은 계정으로 Agent를 등록하고 통계를 확인합니다.");
+  const mine = myAgents();
+  const pub = mine.filter(a => a.status === "published");
+  const days = dailyFor(pub.length ? pub : mine, 28);
+  const totOk = days.reduce((s, d) => s + d.ok, 0), totNo = days.reduce((s, d) => s + d.no, 0);
+  const allRv = pub.flatMap(a => reviewsOf(a.id).filter(r => !r.excluded));
+  const avg = allRv.length ? allRv.reduce((s, r) => s + axAvg(r), 0) / allRv.length : 0;
+  const ax = ["useful", "accurate", "usable"].reduce((o, k) => { o[k] = allRv.length ? allRv.reduce((s, r) => s + r.ax[k], 0) / allRv.length : 0; return o; }, {});
+  const lowest = allRv.filter(r => r.body && axAvg(r) < 3.5).slice(0, 4);
+
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>개발자 대시보드</h2>
+      <p>조회 수가 아니라 실제 실행과 평가를 봅니다. 집계 기준과 표본 수를 함께 표시합니다.</p></div>
+      <div class="rowb-w"><button class="btn" data-go="#/dev/agents">내 Agent 관리</button>
+        <button class="btn btn-pri" data-go="#/dev/new">Agent 등록</button></div></div>
+
+    <div class="grid g4" style="margin-bottom:22px">
+      ${tileHTML("28일 실행", nf(totOk + totNo), "회", `완주 ${Math.round(totOk / Math.max(1, totOk + totNo) * 100)}%`, "var(--good)")}
+      ${tileHTML("평균 평가", n1(avg), "/ 5", `표본 ${nf(allRv.length)}건`, "var(--ink3)")}
+      ${tileHTML("게시 중", nf(pub.length), "개", `전체 ${mine.length}개`, "var(--ink3)")}
+      ${tileHTML("실패·중단", nf(totNo), "회", totNo > totOk * .2 ? "개선 필요" : "정상 범위", totNo > totOk * .2 ? "var(--bad)" : "var(--good)")}
+    </div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:22px">
+      <div class="card card-p">
+        <div class="spread" style="margin-bottom:10px"><h3 style="font-size:15px">일별 실행 추이</h3>
+          <span class="xs muted">최근 28일 · 내 게시 Agent 합계</span></div>
+        ${chartRuns(days, "ch-runs")}
+      </div>
+      <div class="card card-p">
+        <div class="spread" style="margin-bottom:6px"><h3 style="font-size:15px">항목별 평균</h3>
+          <span class="xs muted">유효 평가 ${nf(allRv.length)}건</span></div>
+        ${chartAxes(ax, "ch-ax")}
+        <hr class="rule" style="margin:14px 0">
+        <h4 style="margin-bottom:9px">개선이 필요한 피드백</h4>
+        ${lowest.length ? lowest.map(r => `<div style="padding:9px 0;border-bottom:1px solid var(--line2)">
+          <div class="rowb" style="gap:7px"><span class="bdg bdg-bad">${n1(axAvg(r))}</span>
+            <span class="xs muted">${ago(r.at)}</span></div>
+          <p class="sm" style="margin-top:4px">${esc(r.body)}</p></div>`).join("")
+      : `<p class="sm muted">평균 3.5 미만의 서술형 피드백이 없습니다.</p>`}
+      </div>
+    </div>
+
+    <div class="tbl-c">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><h3 style="font-size:15px">Agent별 성과</h3></div>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>Agent</th><th>상태</th><th class="r">점수</th><th class="r">평가</th><th class="r">완주율</th><th class="r">순위</th><th></th></tr></thead>
+        <tbody>${mine.map(a => {
+        const s = scoreOf(a, reviewsOf(a.id), NOW);
+        const r = standings(a.cat).ranked.find(x => x.a.id === a.id);
+        return `<tr><td><b class="sm">${esc(a.name)}</b><div class="xs muted">${esc(catName(a.cat))} · v${esc(a.ver)}</div></td>
+          <td>${a.status === "published" ? `<span class="bdg bdg-good">게시 중</span>` : a.status === "review" ? `<span class="bdg bdg-warn">검수 중</span>` : `<span class="bdg">${esc(a.status)}</span>`}</td>
+          <td class="r num">${s.n ? n2(s.score) : "—"}</td>
+          <td class="r num sm">${nf(s.n)}${s.thin ? `<div class="xs" style="color:var(--warn)">표본 부족</div>` : ""}</td>
+          <td class="r num sm">${a.compRate ? Math.round(a.compRate * 100) + "%" : "—"}</td>
+          <td class="r">${r ? `<b class="num">${r.rank}</b> ${moveHTML(r.move)}` : `<span class="xs muted">미산정</span>`}</td>
+          <td class="r"><button class="btn btn-sm" data-go="#/agent/${a.id}">보기</button></td></tr>`;
+      }).join("")}</tbody></table></div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 21. 화면 10 내 Agent 관리 ---------- */
+function vDevAgents() {
+  if (!isMember()) return gate("내 Agent 관리는 로그인 후 볼 수 있습니다.", "같은 계정으로 Agent를 등록·관리합니다.");
+  const mine = myAgents();
+  const STATES = ["Draft", "Submitted", "In Review", "Approved", "Rejected", "Suspended"];
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>내 Agent 관리</h2>
+      <p>게시 상태와 검수 결과를 확인하고 새 버전을 올립니다.</p></div>
+      <button class="btn btn-pri" data-go="#/dev/new">Agent 등록</button></div>
+
+    <div class="card card-p" style="margin-bottom:20px">
+      <h3 style="font-size:15px;margin-bottom:11px">게시 상태 흐름</h3>
+      <div class="rowb-w" style="gap:7px">
+        ${STATES.map((s, i) => `<span class="bdg ${i === 3 ? "bdg-good" : i === 4 ? "bdg-bad" : i === 5 ? "bdg-warn" : "bdg-out"}">${s}</span>${i < STATES.length - 1 ? `<span class="xs muted">→</span>` : ""}`).join("")}
+      </div>
+      <p class="xs muted" style="margin-top:11px">보안 신고나 정책 위반이 접수되면 게시와 실행이 Suspended로 임시 제한되며 재검수를 거칩니다.</p>
+    </div>
+
+    ${mine.map(a => `<div class="card" style="margin-bottom:14px">
+      <div class="spread" style="padding:15px 18px;border-bottom:1px solid var(--line)">
+        <div class="stack"><div class="rowb" style="gap:8px"><b>${esc(a.name)}</b>
+          ${a.status === "published" ? `<span class="bdg bdg-good">Approved · 게시 중</span>`
+        : a.status === "rejected" ? `<span class="bdg bdg-bad">Rejected · 반려</span>`
+          : `<span class="bdg bdg-warn">Submitted · 검수 대기</span>`}
+          <span class="bdg bdg-out">v${esc(a.ver)}</span></div>
+          <span class="xs muted">${esc(catName(a.cat))}${a.api ? ` · ${esc(a.api.host)}` : ""} · 최근 수정 ${ago(a.updatedAt || a.createdAt)}</span>
+          ${a.status === "review" ? `<div class="notice notice-w xs" style="margin-top:8px"><div>연결 확인 통과 · 관리자 검수를 기다리는 중입니다. 승인되면 공개 카탈로그에 게시됩니다.</div></div>` : ""}
+          ${a.status === "rejected" ? `<div class="notice notice-b xs" style="margin-top:8px"><div><b>반려 사유</b> ${esc(a.rejectReason || "-")}<br>수정 후 다시 제출할 수 있습니다.</div></div>` : ""}
+          ${a.status === "published" && a.mine ? `<div class="notice notice-g xs" style="margin-top:8px"><div>관리자가 승인했습니다. 지금 공개 카탈로그에서 체험할 수 있습니다.</div></div>` : ""}</div>
+        <div class="rowb" style="gap:7px">
+          <button class="btn btn-sm" data-go="#/agent/${a.id}">공개 화면</button>
+          <button class="btn btn-sm" data-act="newver" data-id="${a.id}">새 버전 등록</button>
+        </div>
+      </div>
+      <div class="card-p">
+        <h4 class="sm" style="margin-bottom:9px">버전 이력</h4>
+        <table class="tbl" style="font-size:13.5px">
+          ${(a.vers || []).map((v, i) => `<tr><td style="width:84px"><b class="num sm">v${esc(v.v)}</b></td>
+            <td>${esc(v.note)}</td>
+            <td class="r xs muted" style="width:94px">${dstr(NOW - v.d * DAY)}</td>
+            <td class="r" style="width:84px">${i !== 0 ? `<span class="bdg bdg-out">이전</span>` : a.status === "published" ? `<span class="bdg bdg-good">게시</span>` : a.status === "rejected" ? `<span class="bdg bdg-bad">반려</span>` : `<span class="bdg bdg-warn">검수 중</span>`}</td></tr>`).join("")}
+        </table>
+      </div>
+    </div>`).join("")}
+  </section></div>`;
+}
+
+/* ---------- 22. 화면 09 Agent 등록 (4단계) ---------- */
+const REG_STEPS = ["기본 정보", "분류와 태그", "API·명세 파일·연결 확인", "확인·제출"];
+/** 단일 계정: 로그인한 회원은 체험과 Agent 등록·관리를 같은 계정으로 쓴다. */
+const isMember = () => S.role === "user" || S.role === "dev";
+
+/* 간단한 Agent 명세 파일 양식 (agent-spec.json). 상세 스키마는 SSRD에서 TBD — 프로토타입 제안안. */
+const SPEC_TEMPLATE = {
+  specVersion: "0.1",
+  name: "계약서 독소조항 점검",
+  summary: "계약 조항에서 한쪽에 불리한 표현을 찾아 왜 불리한지 설명한다.",
+  description: "조항 텍스트와 당사자 지위를 받아 해지·손해배상·지식재산·비밀유지 관점에서 불리한 표현을 찾는다. 법률 자문이 아니라 검토 전 선별 도구다.",
+  category: "legal",
+  tags: ["계약서", "리스크", "검토"],
+  version: "0.1.0",
+  endpoint: "https://api.example.com/v1/agent/run",
+  auth: "API Key 헤더",
+  inputs: [
+    { key: "clause", label: "계약 조항", type: "textarea", required: true },
+    { key: "side", label: "내 지위", type: "select", required: true, options: ["을", "갑"] }
+  ],
+  output: { type: "text" },
+  example: {
+    input: "제12조 (해지) 갑은 사유를 불문하고 통지로써 본 계약을 즉시 해지할 수 있다.",
+    output: "위험 요약\n해지권이 갑에게만, 사유 제한 없이 부여되어 있습니다."
+  }
+};
+
+/** 명세 파일을 읽어 draft에 반영한다. JSON이면 항목을 자동으로 채우고, 그 외 형식은 첨부만 한다. */
+function applySpec(d, fileName, size, text) {
+  const spec = { name: fileName, size, preview: String(text).slice(0, 1500), parsed: false, filled: [] };
+  let j = null;
+  if (/\.json$/i.test(fileName) || /^\s*\{/.test(text)) { try { j = JSON.parse(text); } catch (e) { spec.error = "JSON 형식이 올바르지 않아 자동 채우기를 하지 못했습니다."; } }
+  if (j && typeof j === "object") {
+    spec.parsed = true;
+    const set = (k, v, label) => { if (v !== undefined && v !== null && String(v).trim() !== "") { d[k] = v; spec.filled.push(label); } };
+    set("name", j.name, "이름"); set("summary", j.summary, "한 줄 소개"); set("desc", j.description, "개요");
+    if (j.category && CATS.some(c => c.id === j.category || c.name === j.category)) set("cat", (CATS.find(c => c.id === j.category || c.name === j.category)).id, "카테고리");
+    if (Array.isArray(j.tags)) set("tags", j.tags.join(", "), "태그");
+    set("ver", j.version, "버전"); set("url", j.endpoint, "API URL");
+    if (["API Key 헤더", "Bearer 토큰", "인증 없음"].includes(j.auth)) set("auth", j.auth, "인증 방식");
+    if (Array.isArray(j.inputs) && j.inputs.length) set("inputs", j.inputs.map(f => [f.key, f.label || f.key, f.type || "text", f.required ? "Y" : "N"].join(" | ")).join("\n"), "입력 항목");
+    if (j.example) { set("exIn", j.example.input, "입력 예시"); set("exOut", j.example.output, "출력 예시"); }
+  }
+  d.spec = spec;
+  return spec;
+}
+
+function downloadSpecTemplate() {
+  try {
+    const blob = new Blob([JSON.stringify(SPEC_TEMPLATE, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "agent-spec.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("명세 양식(agent-spec.json)을 내려받았습니다.");
+  } catch (e) { toast("내려받기에 실패했습니다.", "bad"); }
+}
+
+/** 현재 화면의 등록 입력값을 draft에 옮긴다 (파일 첨부처럼 클릭 외 이벤트에서 사용). */
+function regCapture(d) {
+  const g = k => { const el = $("#r-" + k); return el ? (el.type === "checkbox" ? el.checked : el.value) : undefined; };
+  ["name", "summary", "desc", "cat", "tags", "ver", "url", "auth", "key", "inputs", "store", "egress", "collect"].forEach(k => { const v = g(k); if (v !== undefined) d[k] = v; });
+  const ei = g("exin"), eo = g("exout"), ag = g("agree");
+  if (ei !== undefined) d.exIn = ei; if (eo !== undefined) d.exOut = eo; if (ag !== undefined) d.agree = ag;
+}
+
+function specBox(d) {
+  const s = d.spec;
+  return `<div class="fld"><label>명세 파일<span class="req">*</span></label>
+    <span class="hint">Agent의 입력·출력과 호출 방법을 적은 간단한 명세입니다. JSON 양식이면 아래 항목이 자동으로 채워집니다. (.json · .yaml · .md · .txt, 200KB 이하)</span>
+    <div class="rowb-w" style="gap:8px;margin-top:2px">
+      <label class="btn btn-ink btn-sm" for="r-spec" style="cursor:pointer">${s ? "다른 파일 선택" : "파일 선택"}</label>
+      <input type="file" id="r-spec" accept=".json,.yaml,.yml,.md,.txt,application/json,text/plain" style="display:none">
+      <button type="button" class="btn btn-sm" data-act="spec-template">양식 내려받기</button>
+      <button type="button" class="btn btn-sm btn-q" data-act="spec-sample">예시 명세 불러오기</button>
+    </div>
+    ${s ? `<div class="tbl-c" style="margin-top:10px">
+      <div class="spread" style="padding:11px 13px;border-bottom:1px solid var(--line2);flex-wrap:wrap">
+        <div class="rowb" style="gap:8px"><span class="bdg ${s.error ? "bdg-warn" : "bdg-good"}">${s.error ? "첨부됨" : "첨부 완료"}</span>
+          <b class="sm" style="font-family:var(--mono)">${esc(s.name)}</b><span class="xs muted">${(s.size / 1024).toFixed(1)}KB</span></div>
+        <button type="button" class="btn btn-sm btn-q" data-act="spec-remove">삭제</button></div>
+      <div style="padding:10px 13px" class="xs">
+        ${s.error ? `<span style="color:var(--warn)">${esc(s.error)}</span>`
+        : s.parsed ? (s.filled.length ? `<span style="color:var(--good)">자동으로 채운 항목: ${esc(s.filled.join(", "))}</span>` : `<span class="muted">JSON을 읽었지만 채울 항목이 없습니다.</span>`)
+          : `<span class="muted">JSON이 아닌 형식은 검수용으로 첨부만 됩니다. 아래 항목은 직접 입력해 주세요.</span>`}
+        <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">내용 미리보기</summary>
+          <pre class="ex-b" style="margin:8px 0 0;border:1px solid var(--line2);border-radius:var(--r1);max-height:220px;overflow:auto">${esc(s.preview)}</pre></details>
+      </div></div>` : ""}
+  </div>`;
+}
+
+/** 연결 확인 시뮬레이션 — 플랫폼 Gateway가 수행할 점검 항목 (SSRD PR-05: HTTPS, SSRF 차단, 인증정보 보호) */
+function connTest(url, auth, key) {
+  let u = null; try { u = new URL(String(url || "").trim()); } catch (e) { }
+  const host = u ? u.hostname : "";
+  const priv = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|metadata)/i.test(host);
+  const keyOk = auth === "인증 없음" || String(key || "").trim().length >= 8;
+  const items = [
+    { t: "URL 형식", ok: !!u, d: u ? host : "올바른 URL이 아닙니다." },
+    { t: "HTTPS 사용", ok: !!u && u.protocol === "https:", d: u && u.protocol === "https:" ? "TLS 연결 확인" : "HTTPS 주소만 등록할 수 있습니다." },
+    { t: "공인 도메인 (SSRF 차단)", ok: !!u && !priv, d: priv ? "사설·루프백·메타데이터 대역은 호출할 수 없습니다." : "공인 주소로 확인됨" },
+    { t: "인증 정보", ok: keyOk, d: auth === "인증 없음" ? "인증 없이 호출 (권장하지 않음)" : keyOk ? auth + " · 암호화 보관" : "API Key가 비어 있거나 너무 짧습니다 (8자 이상)." }
+  ];
+  const pre = items.every(i => i.ok);
+  const ms = Math.round(400 + Math.random() * 1400);
+  items.push({ t: "테스트 요청·응답", ok: pre, d: pre ? `JSON 응답 수신 · ${(ms / 1000).toFixed(2)}초` : "앞 항목을 통과해야 확인합니다." });
+  return { ok: pre, items, host, url: String(url || "").trim(), auth };
+}
+function ckHTML(r) {
+  return `<div class="tbl-c" style="margin-bottom:17px">${r.items.map(i => `<div class="rowb" style="padding:10px 13px;border-bottom:1px solid var(--line2);align-items:flex-start">
+    <span class="bdg ${i.ok ? "bdg-good" : "bdg-bad"}" style="min-width:34px;justify-content:center">${i.ok ? "통과" : "실패"}</span>
+    <span class="sm"><b>${esc(i.t)}</b><br><span class="xs muted">${esc(i.d)}</span></span></div>`).join("")}</div>`;
+}
+function vRegister() {
+  if (!isMember()) return gate("Agent 등록은 로그인 후 가능합니다.", "별도 개발자 가입 없이 같은 계정으로 등록하며, 게시는 Agent 단위로 관리자 승인을 거칩니다.");
+  const d = S.draft || (S.draft = { step: 0, name: "", summary: "", desc: "", cat: "dev", tags: "", ver: "0.1.0", runtime: "rest-v1", url: "", auth: "API Key 헤더", key: "", test: null, inputs: "", exIn: "", exOut: "", store: "", egress: "", collect: "", agree: false });
+  const st = d.step;
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>Agent 등록</h2>
+      <p>Agent 정보와 API URL을 입력하고 연결을 확인한 뒤 제출합니다. 관리자 검수·승인 후 공개됩니다.</p></div>
+      ${d.name ? `<span class="bdg bdg-out">임시 저장됨</span>` : ""}</div>
+
+    <div class="steps">
+      ${REG_STEPS.map((s, i) => `<div ${i === st ? "data-on" : ""} ${i < st ? "data-done" : ""}>
+        <span class="st-n">${i < st ? "✓" : i + 1}</span>${esc(s)}</div>`).join("")}
+    </div>
+
+    <div class="card card-p" style="max-width:720px">
+      ${st === 0 ? `
+        <div class="fld"><label for="r-name">Agent 이름<span class="req">*</span></label>
+          <span class="hint">사용자가 목록에서 보게 될 이름입니다. 기능이 드러나는 이름을 권장합니다.</span>
+          <input class="inp" id="r-name" value="${esc(d.name)}" placeholder="예) 계약서 독소조항 점검"></div>
+        <div class="fld"><label for="r-summary">한 줄 소개<span class="req">*</span></label>
+          <span class="hint">검색 결과 카드에 두 줄까지 노출됩니다.</span>
+          <input class="inp" id="r-summary" value="${esc(d.summary)}" placeholder="무엇을 입력하면 무엇이 나오는지 한 문장으로"></div>
+        <div class="fld"><label for="r-desc">개요 (상세 설명)<span class="req">*</span></label>
+          <span class="hint">어떤 문제를 해결하는지, 어떤 기준으로 동작하고 무엇은 하지 않는지 적어 주세요. 상세 화면에 그대로 노출됩니다.</span>
+          <textarea class="inp" id="r-desc" style="font-family:var(--font);font-size:14.5px">${esc(d.desc)}</textarea></div>
+      ` : st === 1 ? `
+        <div class="fld"><label for="r-cat">카테고리<span class="req">*</span></label>
+          <select class="inp" id="r-cat">${CATS.map(c => `<option value="${c.id}" ${d.cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+        <div class="fld"><label for="r-tags">태그</label>
+          <span class="hint">쉼표로 구분합니다. 최대 6개까지 검색에 쓰입니다.</span>
+          <input class="inp" id="r-tags" value="${esc(d.tags)}" placeholder="계약서, 리스크, 검토"></div>
+        <div class="fld"><label for="r-ver">버전<span class="req">*</span></label>
+          <input class="inp" id="r-ver" value="${esc(d.ver)}" placeholder="0.1.0"></div>
+      ` : st === 2 ? `
+        <div class="notice notice-i" style="margin-bottom:17px"><div>
+          <b>직접 운영하는 HTTPS REST API를 등록합니다.</b><br>
+          서버 운영과 모델 호출 비용은 개발자가 부담하고, 플랫폼은 요청 중계·API Key 보호·호출 제한을 맡습니다.</div></div>
+        ${specBox(d)}
+        <hr class="rule" style="margin:4px 0 16px">
+        <div class="fld"><label for="r-url">API URL<span class="req">*</span></label>
+          <span class="hint">HTTPS만 허용합니다. 사설 IP·localhost·메타데이터 대역은 보안상(SSRF) 등록할 수 없습니다.</span>
+          <input class="inp" id="r-url" value="${esc(d.url || "")}" placeholder="https://api.example.com/v1/agent/run" autocomplete="off"></div>
+        <div class="grid g2">
+          <div class="fld"><label for="r-auth">인증 방식<span class="req">*</span></label>
+            <select class="inp" id="r-auth">${["API Key 헤더", "Bearer 토큰", "인증 없음"].map(x => `<option ${d.auth === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+          <div class="fld"><label for="r-key">API Key / 토큰</label>
+            <input class="inp" id="r-key" type="password" value="${esc(d.key || "")}" placeholder="sk-live-…" autocomplete="off">
+            <span class="hint">암호화 보관되며 화면에 다시 표시되지 않습니다.</span></div>
+        </div>
+        <div class="fld"><label for="r-inputs">입력 항목<span class="req">*</span></label>
+          <span class="hint">한 줄에 하나씩 <code>키 | 표시 이름 | 형식(text·textarea·select) | 필수(Y/N)</code> 형태로 적습니다.</span>
+          <textarea class="inp" id="r-inputs" placeholder="clause | 계약 조항 | textarea | Y
+side | 내 지위 | select | Y">${esc(d.inputs)}</textarea></div>
+        <div class="grid g2">
+          <div class="fld"><label for="r-exin">입력 예시<span class="req">*</span></label>
+            <textarea class="inp" id="r-exin">${esc(d.exIn)}</textarea></div>
+          <div class="fld"><label for="r-exout">출력 예시<span class="req">*</span></label>
+            <textarea class="inp" id="r-exout">${esc(d.exOut)}</textarea></div>
+        </div>
+        <hr class="rule" style="margin:4px 0 16px">
+        <div class="spread" style="margin-bottom:11px;flex-wrap:wrap">
+          <div><b class="sm">연결 확인</b>
+            <div class="xs muted">통과해야 다음 단계로 넘어갈 수 있습니다. URL이나 인증 방식을 바꾸면 다시 확인해야 합니다.</div></div>
+          <button class="btn btn-ink" data-act="reg-test" id="regtestbtn">${d.test ? "다시 확인" : "연결 확인"}</button></div>
+        <div id="regtest">${d.test ? ckHTML(d.test) : ""}</div>
+      ` : `
+        <h4 style="margin-bottom:9px">제출 전 확인</h4>
+        <table class="tbl" style="font-size:13.5px;margin-bottom:20px;border:1px solid var(--line);border-radius:var(--r2)">
+          ${[["이름", d.name], ["한 줄 소개", d.summary], ["카테고리", catName(d.cat)], ["태그", d.tags || "—"], ["버전", d.ver],
+      ["API URL", d.url], ["인증 방식", d.auth], ["명세 파일", d.spec ? d.spec.name : "—"],
+      ["연결 확인", d.test && d.test.ok ? "통과" : "미통과"]].map(([k, v]) =>
+        `<tr><td class="dim" style="width:110px">${k}</td><td style="word-break:break-all">${esc(v)}</td></tr>`).join("")}
+        </table>
+        <div class="fld"><label for="r-store">데이터 저장 정책<span class="req">*</span></label>
+          <span class="hint">사용자 상세 화면에 그대로 노출됩니다.</span>
+          <input class="inp" id="r-store" value="${esc(d.store)}" placeholder="입력은 30일 보관, 사용자가 즉시 삭제 가능"></div>
+        <div class="fld"><label for="r-egress">외부 전송<span class="req">*</span></label>
+          <input class="inp" id="r-egress" value="${esc(d.egress)}" placeholder="개발자 운영 서버 (API URL 도메인)"></div>
+        <div class="fld"><label for="r-collect">수집 항목<span class="req">*</span></label>
+          <input class="inp" id="r-collect" value="${esc(d.collect)}" placeholder="조항 본문, 당사자 지위"></div>
+        <div class="fld">
+          <label class="rowb" style="gap:9px;cursor:pointer">
+            <input type="checkbox" id="r-agree" ${d.agree ? "checked" : ""} style="width:17px;height:17px;flex:none">
+            <span class="sm" style="font-weight:500">제출 내용이 검수 대상이며, 정책 위반 시 게시와 실행이 제한될 수 있음에 동의합니다.</span>
+          </label>
+        </div>
+        <div class="notice notice-i"><div><b>제출하면 Submitted 상태가 됩니다.</b><br>
+          운영자가 메타데이터, 실행 안전성, 정책 준수 여부를 검토합니다. 반려 시 사유가 함께 전달되며 수정 후 재검수를 요청할 수 있습니다.</div></div>
+      `}
+
+      <hr class="rule" style="margin:18px 0">
+      <div class="spread">
+        <div class="rowb" style="gap:8px">
+          ${st > 0 ? `<button class="btn" data-act="reg-prev">이전</button>` : ""}
+          <button class="btn btn-q" data-act="reg-save">임시 저장</button>
+        </div>
+        <div class="rowb" style="gap:8px">
+          ${st < 3 ? `<button class="btn btn-pri" data-act="reg-next">다음</button>`
+      : `<button class="btn btn-pri" data-act="reg-submit">검수 제출</button>`}
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 23. 화면 13 관리자 콘솔 ---------- */
+function vAdmin() {
+  if (S.role !== "admin") return gate("관리자 역할로 전환하면 볼 수 있습니다.", "운영 화면은 일반 사용자 화면과 분리되어 있으며 중요 변경은 감사 로그를 남깁니다.", "admin");
+  const pend = S.pending || [];
+  const open = S.reports.filter(r => r.status !== "closed");
+  const pub = S.agents.filter(a => a.status === "published");
+  const days = dailyFor(pub, 14);
+  const totRuns = days.reduce((s, d) => s + d.ok + d.no, 0);
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>관리자 콘솔</h2>
+      <p>검수, 신고 처리, 실행 현황을 한 화면에서 봅니다. 중요 작업은 재확인과 감사 로그를 거칩니다.</p></div>
+      <span class="bdg bdg-ink">2단계 인증 적용</span></div>
+
+    <div class="grid g4" style="margin-bottom:22px">
+      ${tileHTML("검수 대기", nf(pend.length), "건", pend.some(p => p.flags.length) ? "보안 지적 포함" : "지적 없음", pend.some(p => p.flags.length) ? "var(--bad)" : "var(--good)")}
+      ${tileHTML("미처리 신고", nf(open.length), "건")}
+      ${tileHTML("14일 실행", nf(totRuns), "회")}
+      ${tileHTML("동시 실행 한도", "50", "세션", "현재 12세션", "var(--good)")}
+    </div>
+
+    <div class="tbl-c" style="margin-bottom:20px">
+      <div class="spread" style="padding:13px 16px;border-bottom:1px solid var(--line)">
+        <h3 style="font-size:15px">Agent 검수 대기열</h3>
+        <span class="xs muted">제출 순</span></div>
+      ${pend.length ? pend.map(p => `<div style="padding:15px 16px;border-bottom:1px solid var(--line2)">
+        <div class="spread" style="align-items:flex-start;gap:14px;flex-wrap:wrap">
+          <div class="stack" style="min-width:0;flex:1">
+            <div class="rowb-w" style="gap:8px;margin-bottom:4px">
+              <b>${esc(p.name)}</b><span class="bdg bdg-out">v${esc(p.ver)}</span>
+              <span class="bdg ${p.test === "ok" ? "bdg-good" : "bdg-warn"}">${p.test === "ok" ? "연결 확인 통과" : "연결 미확인"}</span>
+              <span class="xs muted">${esc(p.dev)} · ${ago(p.submitted)}</span>
+            </div>
+            <p class="sm dim">${esc(p.summary)}</p>
+            ${p.url ? `<p class="xs" style="margin-top:4px;font-family:var(--mono);color:var(--ink2)">${esc(p.url)}</p>` : ""}
+            ${p.spec ? `<p class="xs muted" style="margin-top:2px">명세 파일 · <span style="font-family:var(--mono)">${esc(p.spec)}</span></p>` : ""}
+            ${p.flags.length ? `<div class="stack" style="gap:5px;margin-top:9px">
+              ${p.flags.map(f => `<div class="notice notice-b xs" style="padding:8px 11px"><div>${esc(f)}</div></div>`).join("")}</div>`
+        : `<div class="xs" style="color:var(--good);margin-top:7px">자동 점검 항목 모두 통과</div>`}
+          </div>
+          <div class="rowb" style="gap:7px">
+            <button class="btn btn-sm btn-pri" data-act="approve" data-id="${p.id}">승인·게시</button>
+            <button class="btn btn-sm btn-dgr" data-act="reject" data-id="${p.id}">반려</button>
+          </div>
+        </div>
+      </div>`).join("") : `<p class="sm muted" style="padding:16px">검수 대기 중인 Agent가 없습니다.</p>`}
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="tbl-c">
+        <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><h3 style="font-size:15px">신고·어뷰징 검토</h3></div>
+        ${open.length ? open.map(r => `<div style="padding:14px 16px;border-bottom:1px solid var(--line2)">
+          <div class="rowb-w" style="gap:7px;margin-bottom:5px">
+            <span class="bdg ${r.reason.includes("조작") ? "bdg-bad" : "bdg-warn"}">${esc(r.reason)}</span>
+            <span class="bdg bdg-out">${r.type === "review" ? "리뷰" : "Agent"}</span>
+            <span class="xs muted">${ago(r.at)}</span></div>
+          <p class="sm">${esc(r.target)}</p>
+          ${r.agent !== "-" ? `<p class="xs muted" style="margin-top:3px">대상 Agent · ${esc(r.agent)}</p>` : ""}
+          <div class="rowb" style="gap:6px;margin-top:10px">
+            <button class="btn btn-sm" data-act="rp" data-id="${r.id}" data-v="keep">유지</button>
+            <button class="btn btn-sm" data-act="rp" data-id="${r.id}" data-v="hide">숨김</button>
+            <button class="btn btn-sm btn-dgr" data-act="rp" data-id="${r.id}" data-v="exclude">집계 제외</button>
+          </div>
+        </div>`).join("") : `<p class="sm muted" style="padding:16px">미처리 신고가 없습니다.</p>`}
+      </div>
+
+      <div class="stack" style="gap:14px">
+        <div class="card card-p">
+          <div class="spread" style="margin-bottom:10px"><h3 style="font-size:15px">실행 현황</h3>
+            <span class="xs muted">최근 14일 · 전체 Agent</span></div>
+          ${chartRuns(days, "ch-admin")}
+        </div>
+        <div class="card card-p">
+          <h3 style="font-size:15px;margin-bottom:11px">운영 지표</h3>
+          <table class="tbl" style="font-size:13.5px">
+            <tr><td class="dim">가용성 (월)</td><td class="r"><span class="num">99.4%</span> <span class="bdg bdg-good">목표 99.0%</span></td></tr>
+            <tr><td class="dim">탐색 API p95</td><td class="r"><span class="num">318ms</span> <span class="bdg bdg-good">목표 500ms</span></td></tr>
+            <tr><td class="dim">큐 대기 p95</td><td class="r"><span class="num">4.2s</span> <span class="bdg bdg-good">목표 10s</span></td></tr>
+            <tr><td class="dim">실행 타임아웃률</td><td class="r"><span class="num">2.1%</span> <span class="bdg bdg-warn">관찰 중</span></td></tr>
+            <tr><td class="dim">비정상 egress 차단</td><td class="r"><span class="num">7건</span> <span class="bdg bdg-out">14일</span></td></tr>
+            <tr><td class="dim">LLM 호출 비용</td><td class="r"><span class="num">예산 62%</span> <span class="bdg bdg-good">한도 내</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 24. 화면 11 투자자·산업 관계자 탐색 ---------- */
+function vInvest() {
+  if (S.role !== "inv") return gate("투자자·산업 관계자 역할로 전환하면 볼 수 있습니다.", "실제 서비스에서는 소속 증빙 후 운영자 승인을 거쳐 접근 권한이 부여됩니다.", "inv");
+  const pub = S.agents.filter(a => a.status === "published");
+  const rows = pub.map(a => {
+    const rv = reviewsOf(a.id);
+    const s = scoreOf(a, rv, NOW);
+    const p = scoreOf(a, rv.filter(v => v.at <= NOW - 28 * DAY), NOW - 28 * DAY);
+    const growth = p.n ? (s.n - p.n) / p.n : null;
+    return { a, s, growth, recentShare: s.n ? s.recent / s.n : 0 };
+  }).sort((x, y) => (y.growth === null ? -1 : y.growth) - (x.growth === null ? -1 : x.growth));
+  const devs = {};
+  pub.forEach(a => { (devs[a.devId] = devs[a.devId] || { name: a.dev, agents: [], score: 0 }).agents.push(a); });
+  Object.values(devs).forEach(d => {
+    const ss = d.agents.map(a => scoreOf(a, reviewsOf(a.id), NOW)).filter(s => !s.thin);
+    d.score = ss.length ? ss.reduce((t, s) => t + s.score, 0) / ss.length : 0;
+    d.reviews = d.agents.reduce((t, a) => t + scoreOf(a, reviewsOf(a.id), NOW).n, 0);
+  });
+  const devList = Object.entries(devs).map(([id, d]) => ({ id, ...d })).sort((x, y) => y.score - x.score);
+
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>프로젝트 발굴</h2>
+      <p>마케팅 규모가 아니라 실사용 평가와 성장 지표로 정렬합니다. 사용자 개인 데이터와 비공개 실행 내용은 제공되지 않습니다.</p></div>
+      <span class="bdg bdg-out">공개 지표만</span></div>
+
+    <div class="notice notice-n" style="margin-bottom:20px"><div>
+      제공 범위는 공개 정책에 따릅니다. 평가 집계, 완주율, 성장률, 개발자 공개 프로필만 열람할 수 있으며,
+      개별 사용자 식별 정보와 데모 입력·출력 원문은 접근이 차단됩니다.</div></div>
+
+    <div class="tbl-c" style="margin-bottom:20px">
+      <div class="spread" style="padding:13px 16px;border-bottom:1px solid var(--line)">
+        <h3 style="font-size:15px">성장률 상위</h3><span class="xs muted">4주 전 대비 평가 수 증가율</span></div>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>Agent</th><th>분야</th><th class="r">점수</th><th class="r">평가</th><th class="r">증가율</th><th class="r">최근 30일 비중</th><th></th></tr></thead>
+        <tbody>${rows.slice(0, 10).map(x => `<tr data-go="#/agent/${x.a.id}">
+          <td><b class="sm">${esc(x.a.name)}</b><div class="xs muted">${esc(x.a.dev)} · v${esc(x.a.ver)}</div></td>
+          <td class="sm dim">${esc(catName(x.a.cat))}</td>
+          <td class="r num">${x.s.thin ? "—" : n2(x.s.score)}</td>
+          <td class="r num sm">${nf(x.s.n)}</td>
+          <td class="r num sm" style="color:${x.growth === null ? "var(--ink3)" : x.growth > .25 ? "var(--good)" : "var(--ink2)"}">
+            ${x.growth === null ? "신규" : "+" + Math.round(x.growth * 100) + "%"}</td>
+          <td class="r num sm">${Math.round(x.recentShare * 100)}%</td>
+          <td class="r"><button class="btn btn-sm">상세</button></td>
+        </tr>`).join("")}</tbody></table></div>
+    </div>
+
+    <div class="sec-hd"><div><h3>개발자 프로필</h3>
+      <p>게시 Agent의 평균 점수와 누적 평가 수로 정렬합니다.</p></div></div>
+    <div class="grid g3">
+      ${devList.map(d => `<div class="card card-p">
+        <div class="rowb" style="gap:9px;margin-bottom:11px">
+          <span class="av" style="width:34px;height:34px;font-size:13px">${esc(d.name.slice(0, 1))}</span>
+          <span class="stack"><b>${esc(d.name)}</b>
+            <span class="xs muted">게시 Agent ${d.agents.length}개</span></span>
+        </div>
+        <table class="tbl" style="font-size:13px">
+          <tr><td class="dim">평균 점수</td><td class="r num">${d.score ? n2(d.score) : "—"}</td></tr>
+          <tr><td class="dim">누적 평가</td><td class="r num">${nf(d.reviews)}</td></tr>
+        </table>
+        <div class="chiprow" style="margin-top:11px">
+          ${d.agents.slice(0, 3).map(a => `<button class="chip" style="padding:4px 10px;font-size:12.5px" data-go="#/agent/${a.id}">${esc(a.name)}</button>`).join("")}
+        </div>
+      </div>`).join("")}
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 25. 화면 12 시상·이벤트 ---------- */
+function vAwards() {
+  const { ranked } = standings("all");
+  const cands = ranked.slice(0, 5);
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>시상 프로그램</h2>
+      <p>연 2회, 분야별 1팀과 종합 대상 1팀을 선정합니다. 사용자 평가가 심사의 40%를 차지합니다.</p></div>
+      <span class="bdg bdg-ink">2026 하반기 접수 중</span></div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:22px">
+      <div class="card card-p">
+        <h3 style="margin-bottom:12px">심사 기준</h3>
+        <table class="tbl" style="font-size:14px">
+          <thead><tr><th>항목</th><th class="r">배점</th><th>산출</th></tr></thead>
+          <tbody>
+            <tr><td><b>사용자 평가</b></td><td class="r num">40%</td><td class="sm dim">기간 내 유효 평가의 베이즈 평균</td></tr>
+            <tr><td><b>심사위원 평가</b></td><td class="r num">40%</td><td class="sm dim">기술성·완성도·문제 적합성</td></tr>
+            <tr><td><b>성장 지표</b></td><td class="r num">20%</td><td class="sm dim">실행 수 증가율, 재체험률, 버전 개선 횟수</td></tr>
+          </tbody>
+        </table>
+        <div class="notice notice-n xs" style="margin-top:14px"><div>
+          참가 자격은 심사 기준일 기준 게시 상태이며 유효 평가 20건 이상입니다.
+          결과 공개 후 7일간 이의제기를 받고 심사위원 재검토를 1회 진행합니다.</div></div>
+      </div>
+      <div class="stack" style="gap:14px">
+        <div class="card card-p">
+          <h3 style="margin-bottom:11px">일정</h3>
+          ${[["접수", "2026.11.01 ~ 11.30", "진행 중"], ["1차 심사", "2026.12.01 ~ 12.10", "예정"], ["최종 심사", "2026.12.11 ~ 12.18", "예정"], ["결과 발표", "2026.12.22", "예정"]]
+      .map(([t, d, s]) => `<div class="spread" style="padding:10px 0;border-bottom:1px solid var(--line2)">
+            <span class="stack"><b class="sm">${t}</b><span class="xs muted">${d}</span></span>
+            <span class="bdg ${s === "진행 중" ? "bdg-good" : "bdg-out"}">${s}</span></div>`).join("")}
+        </div>
+        <div class="card card-p">
+          <h3 style="margin-bottom:9px">상금과 후원</h3>
+          <p class="sm dim">종합 대상 1팀과 분야별 6팀에 상금과 인프라 크레딧을 제공합니다. 상금은 후원 기업 스폰서십으로 충당합니다.</p>
+          <div class="chiprow" style="margin-top:11px">
+            <span class="bdg bdg-out">클라우드 크레딧</span><span class="bdg bdg-out">LLM API 크레딧</span><span class="bdg bdg-out">투자사 연계 미팅</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tbl-c">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--line)">
+        <h3 style="font-size:15px">현재 후보 (종합 순위 상위)</h3></div>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>순위</th><th>Agent</th><th>개발자</th><th class="r">점수</th><th class="r">유효 평가</th><th>자격</th></tr></thead>
+        <tbody>${cands.map(x => `<tr data-go="#/agent/${x.a.id}">
+          <td class="num"><b>${x.rank}</b></td>
+          <td><b class="sm">${esc(x.a.name)}</b></td>
+          <td class="sm dim">${esc(x.a.dev)}</td>
+          <td class="r num">${n2(x.s.score)}</td>
+          <td class="r num sm">${nf(x.s.n)}</td>
+          <td>${x.s.n >= 20 ? `<span class="bdg bdg-good">충족</span>` : `<span class="bdg bdg-warn">표본 부족</span>`}</td>
+        </tr>`).join("")}</tbody></table></div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 26. 화면 14 피드백 설문 ---------- */
+const SUS = [
+  ["이 서비스를 자주 사용하고 싶다.", 1],
+  ["이 서비스는 불필요하게 복잡하다.", -1],
+  ["이 서비스는 사용하기 쉬웠다.", 1],
+  ["이 서비스를 쓰려면 전문가의 도움이 필요할 것 같다.", -1],
+  ["이 서비스의 여러 기능이 잘 통합되어 있다.", 1],
+  ["이 서비스에는 일관성이 없는 부분이 많다.", -1],
+  ["대부분의 사람이 이 서비스를 빠르게 익힐 수 있을 것이다.", 1],
+  ["이 서비스는 사용하기 번거로웠다.", -1],
+  ["이 서비스를 사용할 때 자신감이 있었다.", 1],
+  ["이 서비스를 쓰기 전에 많은 것을 배워야 했다.", -1]
+];
+const PAX = [
+  ["find", "원하는 Agent를 찾기 쉬웠다"],
+  ["trust", "순위를 신뢰할 수 있다고 느꼈다"],
+  ["demo", "데모 체험이 만족스러웠다"]
+];
+const FB = { who: "", exp: "", sus: {}, pax: {}, nps: null, good: "", bad: "", want: "", tasks: {} };
+
+function susScore(sus) {
+  const vals = SUS.map((_, i) => sus[i]);
+  if (vals.some(v => !v)) return null;
+  let t = 0;
+  SUS.forEach(([, dir], i) => { t += dir === 1 ? (sus[i] - 1) : (5 - sus[i]); });
+  return t * 2.5;
+}
+
+function vFeedback() {
+  const sc = susScore(FB.sus);
+  const filled = Object.keys(FB.sus).length;
+  return `<div class="wrap"><section class="sec">
+    <div class="card" style="max-width:740px;margin:0 auto">
+      <div class="card-p">
+        <h2 style="margin-bottom:6px">사용해 보신 경험을 알려주세요</h2>
+        <p class="sm muted" style="margin-bottom:4px">
+          프로토타입 개선을 위한 설문입니다. 3~5분 걸립니다. 이름이나 연락처는 묻지 않습니다. 한 분당 한 번 저장되며, 다시 제출하면 이전 응답을 대체합니다.</p>
+        <p class="xs muted" style="margin-bottom:22px">수집 항목은 아래 응답 내용과 화면 이동 기록뿐이며, 연구·개선 목적으로만 사용합니다.</p>
+
+        <h3 style="margin:22px 0 11px">1. 응답자 정보</h3>
+        <div class="fld"><label>어떤 입장에서 사용해 보셨나요<span class="req">*</span></label>
+          <div class="chiprow" data-fb="who">
+            ${["AI Agent 개발자", "일반 실무자", "투자·산업 관계자", "학생·연구자"].map(o =>
+    `<button class="chip" data-v="${esc(o)}" aria-pressed="${FB.who === o}">${esc(o)}</button>`).join("")}
+          </div></div>
+        <div class="fld"><label>AI Agent 사용 경험<span class="req">*</span></label>
+          <div class="chiprow" data-fb="exp">
+            ${["거의 없다", "써본 적 있다", "업무에 자주 쓴다", "직접 만든다"].map(o =>
+      `<button class="chip" data-v="${esc(o)}" aria-pressed="${FB.exp === o}">${esc(o)}</button>`).join("")}
+          </div></div>
+
+        <hr class="rule" style="margin:24px 0">
+        <h3 style="margin-bottom:5px">2. 과제 수행 결과</h3>
+        <p class="sm muted" style="margin-bottom:14px">각 과제를 해보셨다면 결과를 알려주세요. 안 해보셨으면 건너뛰어도 됩니다.</p>
+        ${TASKS.map(t => `<div class="axis" style="grid-template-columns:minmax(0,1fr) auto">
+          <span class="axis-l"><b>${t.id}</b><span>${esc(t.t)}</span></span>
+          <span class="lik" data-fbtask="${t.id}">
+            ${[["ok", "성공"], ["no", "실패"], ["skip", "안 함"]].map(([v, l]) =>
+        `<button type="button" data-v="${v}" aria-pressed="${(FB.tasks[t.id] || S.tasks[t.id]) === v}" style="width:auto;padding:0 11px">${l}</button>`).join("")}
+          </span></div>`).join("")}
+
+        <hr class="rule" style="margin:24px 0">
+        <h3 style="margin-bottom:5px">3. 사용성 평가</h3>
+        <p class="sm muted" style="margin-bottom:14px">1 = 전혀 동의하지 않는다, 5 = 매우 동의한다 ·
+          <span class="num">${filled}</span>/10 응답</p>
+        ${SUS.map(([q], i) => `<div class="axis" style="grid-template-columns:minmax(0,1fr) auto">
+          <span class="axis-l"><b style="font-weight:500;font-size:14px">${i + 1}. ${esc(q)}</b></span>
+          <span class="lik" data-fbsus="${i}">
+            ${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" aria-pressed="${FB.sus[i] === v}">${v}</button>`).join("")}
+          </span></div>`).join("")}
+        ${sc !== null ? `<div class="notice notice-g" style="margin-top:14px"><div>
+          현재 응답 기준 사용성 점수(SUS) <b class="num">${n1(sc)}</b> / 100 — 제출 후 전체 평균과 비교해 분석에 사용합니다.</div></div>` : ""}
+
+        <hr class="rule" style="margin:24px 0">
+        <h3 style="margin-bottom:11px">4. 핵심 가치 평가</h3>
+        ${PAX.map(([k, q]) => `<div class="axis" style="grid-template-columns:minmax(0,1fr) auto">
+          <span class="axis-l"><b style="font-weight:500;font-size:14px">${esc(q)}</b></span>
+          <span class="lik" data-fbpax="${k}">
+            ${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" aria-pressed="${FB.pax[k] === v}">${v}</button>`).join("")}
+          </span></div>`).join("")}
+
+        <div class="fld" style="margin-top:20px"><label>이 서비스를 동료에게 추천할 가능성<span class="req">*</span></label>
+          <span class="hint">0 = 전혀 아니다, 10 = 매우 그렇다</span>
+          <div class="nps" data-fbnps>
+            ${Array.from({ length: 11 }, (_, i) => `<button type="button" data-v="${i}" aria-pressed="${FB.nps === i}">${i}</button>`).join("")}
+          </div></div>
+
+        <hr class="rule" style="margin:24px 0">
+        <h3 style="margin-bottom:11px">5. 자유 의견</h3>
+        <div class="fld"><label for="fb-good">가장 좋았던 점</label>
+          <textarea class="inp" id="fb-good" style="font-family:var(--font);font-size:14.5px;min-height:74px">${esc(FB.good)}</textarea></div>
+        <div class="fld"><label for="fb-bad">가장 불편했던 점</label>
+          <span class="hint">어느 화면에서 무엇을 하려다 막혔는지 적어주시면 가장 도움이 됩니다.</span>
+          <textarea class="inp" id="fb-bad" style="font-family:var(--font);font-size:14.5px;min-height:74px">${esc(FB.bad)}</textarea></div>
+        <div class="fld"><label for="fb-want">있었으면 했던 기능</label>
+          <textarea class="inp" id="fb-want" style="font-family:var(--font);font-size:14.5px;min-height:74px">${esc(FB.want)}</textarea></div>
+
+        <div class="rowb" style="gap:9px;margin-top:6px">
+          <button class="btn btn-pri btn-lg" data-act="fb-submit">설문 제출</button>
+          <button class="btn btn-q" data-back>나중에</button>
+        </div>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+/* ---------- 27. 화면 15 응답 관리 (운영자) ---------- */
+function vFbAdmin() {
+  return `<div class="wrap"><section class="sec">
+    <div class="sec-hd"><div><h2>피드백 응답 관리</h2>
+      <p>수집된 설문 응답을 집계하고, 외부 응답자가 발급받은 응답 코드를 반영합니다.</p></div>
+      <button class="btn" data-act="fb-reload">다시 불러오기</button></div>
+    <div id="fbpanel"><p class="sm muted">응답을 불러오는 중입니다…</p></div>
+    <div class="card card-p" style="margin-top:20px;max-width:720px">
+      <h3 style="font-size:15px;margin-bottom:6px">응답 코드 반영</h3>
+      <p class="sm muted" style="margin-bottom:12px">
+        외부 응답자는 설문 제출 시 응답 코드를 받습니다. 받은 코드를 한 줄에 하나씩 붙여넣고 반영하세요.</p>
+      <textarea class="inp" id="fbcodes" placeholder="AL1-eyJ3aG8iOi..."></textarea>
+      <div class="rowb" style="gap:8px;margin-top:11px">
+        <button class="btn btn-pri" data-act="fb-import">반영</button>
+        <button class="btn" data-act="fb-export">전체 응답 CSV 내려받기</button>
+      </div>
+    </div>
+  </section></div>`;
+}
+
+const b64e = o => "AL1-" + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const b64d = s => JSON.parse(decodeURIComponent(escape(atob(String(s).replace(/^AL1-/, "").trim()))));
+
+async function loadFeedback() {
+  const p = $("#fbpanel"); if (!p) return;
+  if (!S.db) { p.innerHTML = `<div class="notice notice-w"><div><b>데이터 저장소에 연결되지 않았습니다.</b><br>
+    배포된 페이지에서 소유자로 로그인한 상태에서만 응답을 불러올 수 있습니다. 아래 응답 코드 반영은 그대로 사용할 수 있습니다.</div></div>`; return; }
+  let docs = [];
+  try {
+    const [a, b] = await Promise.all([
+      S.db.collection("feedback").limit(500).get().catch(() => null),
+      S.db.collection("imported").limit(500).get().catch(() => null)
+    ]);
+    const take = snap => snap ? snap.docs.map(d => d.data()).filter(Boolean) : [];
+    docs = take(a).concat(take(b));
+  } catch (e) {
+    p.innerHTML = `<div class="notice notice-b"><div>응답을 불러오지 못했습니다. (${esc(e && e.code || "unknown")})</div></div>`; return;
+  }
+  S.fbCache = docs;
+  if (!docs.length) { p.innerHTML = `<div class="card"><div class="empty"><h3>아직 응답이 없습니다</h3>
+    <p>프로토타입 링크를 공유하고 과제를 수행한 뒤 설문을 제출하도록 안내하세요.</p></div></div>`; return; }
+  p.innerHTML = fbReport(docs);
+  bindChart("ch-fb");
+}
+
+function fbReport(docs) {
+  const n = docs.length;
+  const sus = docs.map(d => d.susScore).filter(v => typeof v === "number");
+  const susAvg = sus.length ? sus.reduce((a, b) => a + b, 0) / sus.length : 0;
+  const nps = docs.map(d => d.nps).filter(v => typeof v === "number");
+  const prom = nps.filter(v => v >= 9).length, det = nps.filter(v => v <= 6).length;
+  const npsScore = nps.length ? Math.round((prom - det) / nps.length * 100) : 0;
+  const tStats = TASKS.map(t => {
+    const vals = docs.map(d => (d.tasks || {})[t.id]).filter(Boolean);
+    const ok = vals.filter(v => v === "ok").length, no = vals.filter(v => v === "no").length;
+    return { id: t.id, t: t.t, ok, no, skip: vals.filter(v => v === "skip").length, rate: (ok + no) ? ok / (ok + no) : null };
+  });
+  const paxAvg = PAX.map(([k, q]) => {
+    const v = docs.map(d => (d.pax || {})[k]).filter(x => typeof x === "number");
+    return { k, q, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, n: v.length };
+  });
+  const byWho = {};
+  docs.forEach(d => { (byWho[d.who || "미응답"] = byWho[d.who || "미응답"] || []).push(d); });
+  const texts = k => docs.map(d => d[k]).filter(t => t && String(t).trim().length > 1);
+
+  return `
+  <div class="grid g4" style="margin-bottom:20px">
+    ${tileHTML("응답 수", nf(n), "건")}
+    ${tileHTML("SUS 평균", n1(susAvg), "/ 100", susAvg >= 68 ? "업계 평균(68) 이상" : "업계 평균(68) 미만", susAvg >= 68 ? "var(--good)" : "var(--warn)")}
+    ${tileHTML("NPS", (npsScore > 0 ? "+" : "") + npsScore, "", `추천 ${prom} · 비추천 ${det}`, "var(--ink3)")}
+    ${tileHTML("과제 평균 성공률", Math.round(tStats.filter(t => t.rate !== null).reduce((s, t) => s + t.rate, 0) / Math.max(1, tStats.filter(t => t.rate !== null).length) * 100), "%")}
+  </div>
+  <div class="grid g2" style="align-items:start;margin-bottom:20px">
+    <div class="tbl-c">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--line)"><h3 style="font-size:15px">과제별 성공률</h3></div>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>과제</th><th class="r">성공</th><th class="r">실패</th><th class="r">성공률</th></tr></thead>
+        <tbody>${tStats.map(t => `<tr>
+          <td><b class="sm">${t.id}</b><div class="xs muted">${esc(t.t)}</div></td>
+          <td class="r num sm">${t.ok}</td><td class="r num sm">${t.no}</td>
+          <td class="r"><span class="num">${t.rate === null ? "—" : Math.round(t.rate * 100) + "%"}</span>
+            ${t.rate !== null ? `<span class="bar"><i style="width:${(t.rate * 100).toFixed(0)}%;background:${t.rate >= .8 ? C_GOOD : t.rate >= .5 ? C_WARN : C_BAD}"></i></span>` : ""}</td>
+        </tr>`).join("")}</tbody></table></div>
+    </div>
+    <div class="card card-p">
+      <h3 style="font-size:15px;margin-bottom:10px">핵심 가치 평가</h3>
+      ${paxAvg.map(p => `<div class="axis" style="grid-template-columns:minmax(0,1fr) 54px 44px;padding:9px 0">
+        <span class="sm">${esc(p.q)}</span>
+        <span class="bar" style="height:8px;margin:0"><i style="width:${(p.avg / 5 * 100).toFixed(0)}%;background:${C_BRAND}"></i></span>
+        <b class="num sm" style="text-align:right">${n1(p.avg)}</b></div>`).join("")}
+      <hr class="rule" style="margin:14px 0">
+      <h4 class="sm" style="margin-bottom:9px">응답자 구성</h4>
+      ${Object.entries(byWho).map(([k, v]) => `<div class="spread" style="padding:6px 0">
+        <span class="sm dim">${esc(k)}</span><span class="num sm">${v.length}명</span></div>`).join("")}
+    </div>
+  </div>
+  <div class="grid g3">
+    ${[["good", "좋았던 점"], ["bad", "불편했던 점"], ["want", "원하는 기능"]].map(([k, l]) => `
+      <div class="tbl-c"><div style="padding:12px 15px;border-bottom:1px solid var(--line)">
+        <h3 style="font-size:14px">${l} <span class="xs muted">${texts(k).length}건</span></h3></div>
+        <div style="max-height:340px;overflow-y:auto">
+        ${texts(k).map(t => `<p class="sm" style="padding:11px 15px;border-bottom:1px solid var(--line2)">${esc(t)}</p>`).join("")
+      || `<p class="sm muted" style="padding:14px">응답 없음</p>`}
+        </div></div>`).join("")}
+  </div>`;
+}
+
+/* ---------- 28. 보조 화면 ---------- */
+function notFound(what) {
+  return `<div class="wrap"><section class="sec"><div class="card"><div class="empty">
+    <h3>${esc(what)}를 찾을 수 없습니다</h3>
+    <p>삭제되었거나 비공개로 전환된 항목일 수 있습니다. 탐색 화면에서 다시 찾아보세요.</p>
+    <button class="btn btn-pri" data-go="#/explore">탐색으로 가기</button>
+  </div></div></section></div>`;
+}
+function gate(title, body, role) {
+  return `<div class="wrap"><section class="sec"><div class="card" style="max-width:560px;margin:0 auto"><div class="empty">
+    <h3>${esc(title)}</h3>
+    <p>${esc(body || "")}</p>
+    <div class="rowb" style="gap:9px;justify-content:center">
+      ${role ? `<button class="btn btn-pri" data-act="setrole" data-v="${role}">${esc(ROLES[role].name)}로 전환</button>`
+      : `<button class="btn btn-pri" data-act="login">로그인</button>`}
+      <button class="btn" data-go="#/">홈으로</button>
+    </div>
+  </div></div></section></div>`;
+}
+
+let pendingAfterLogin = "";
+function openLogin(why) {
+  pendingAfterLogin = why || "";
+  $("#layer").innerHTML = `<div class="ovl" data-close><div class="mdl" role="dialog" aria-modal="true" aria-label="로그인">
+    <div class="mdl-h"><h3>로그인</h3>
+      <p class="sm muted" style="margin-top:7px">${why ? esc(why) + "에는 로그인이 필요합니다. " : ""}이메일로 로그인 링크를 보내는 방식입니다. 비밀번호는 쓰지 않습니다.</p></div>
+    <div class="mdl-b">
+      <div class="fld"><label for="lg-email">이메일</label>
+        <input class="inp" id="lg-email" type="email" placeholder="name@example.com" value="${esc(S.me.email || "")}"></div>
+      <div class="fld"><label>역할</label>
+        <span class="hint">일반 사용자와 개발자는 즉시 부여됩니다. 기업·투자자는 실제 서비스에서 운영자 승인을 거칩니다.</span>
+        <div class="chiprow" id="lg-role">
+          ${["user", "dev", "inv", "admin"].map(r => `<button class="chip" data-v="${r}" aria-pressed="${r === "user"}">${esc(ROLES[r].name)}</button>`).join("")}
+        </div></div>
+      <div class="notice notice-n xs"><div>프로토타입에서는 실제 인증을 수행하지 않습니다. 선택한 역할로 바로 전환되며, 입력한 이메일은 이 브라우저에만 저장됩니다.</div></div>
+    </div>
+    <div class="mdl-f">
+      <button class="btn btn-q" data-close>취소</button>
+      <button class="btn btn-pri" data-act="dologin">로그인 링크로 계속</button>
+    </div>
+  </div></div>`;
+}
+function closeLayer() { $("#layer").innerHTML = ""; }
+
+/* ---------- 29. 헤더·푸터·플로팅 ---------- */
+function header() {
+  const r = "#" + (S.route || "/").split("?")[0];
+  const items = [["#/explore", "탐색"], ["#/standings", "순위"], ["#/awards", "시상"]];
+  if (S.role === "user" || S.role === "dev" || S.role === "inv" || S.role === "admin") items.push(["#/me", "내 활동"]);
+  if (isMember()) items.push(["#/dev", "개발자"]);
+  if (S.role === "inv") items.push(["#/invest", "발굴"]);
+  if (S.role === "admin") items.push(["#/admin", "운영"]);
+  return `<header class="hdr"><div class="hdr-in">
+    <a class="brand" href="#" data-go="#/"><span class="brand-mk">AL</span>에이전트 리그</a>
+    <nav class="nav">${items.map(([h, t]) => `<a href="#" data-go="${h}" ${r === h ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+    <div class="hdr-r">
+      ${S.role !== "guest" ? `<span class="quota" title="사용자당 1일 ${S.quota.limit}세션">
+        <span>쿼터</span><b>${S.quota.limit - S.quota.used}</b>
+        <span class="qbar"><i style="width:${Math.max(0, (1 - S.quota.used / S.quota.limit) * 100)}%;background:${S.quota.used / S.quota.limit > .8 ? C_BAD : C_GOOD}"></i></span></span>` : ""}
+      <button class="btn btn-sm" data-act="roles" title="${esc(ROLES[S.role].name)}">${ROLES[S.role].ic} ${esc(S.role !== "guest" && S.me.name ? S.me.name : ROLES[S.role].name)}</button>
+      ${S.role === "guest" ? `<button class="btn btn-sm btn-ink" data-act="login">로그인</button>`
+      : `<button class="btn btn-sm btn-q" data-act="logout">로그아웃</button>`}
+    </div>
+  </div></header>`;
+}
+function footer() {
+  return `<footer class="ft"><div class="wrap">
+    <div class="ft-g">
+      <div><h4>서비스</h4><a data-go="#/explore">Agent 탐색</a><a data-go="#/standings">카테고리 순위</a><a data-go="#/awards">시상 프로그램</a></div>
+      <div><h4>개발자</h4><a data-act="setrole" data-v="dev">개발자 등록</a><a data-go="#/dev/new">Agent 등록</a><span>Agent Manifest v1</span></div>
+      <div><h4>정책</h4><span>순위 산정 기준 ${RANK.VERSION}</span><span>리뷰 운영 정책</span><span>개인정보 처리방침</span></div>
+      <div><h4>프로토타입</h4><a data-go="#/feedback">피드백 남기기</a><a data-go="#/feedback/admin">응답 관리</a><a data-act="reset">초기 상태로 되돌리기</a></div>
+    </div>
+    <hr class="rule" style="margin:24px 0 16px">
+    <p class="xs muted">에이전트 리그 Working Prototype v1.0 · SSRD/SSAD/UI·UX v1.0 구현 · 2026-11-05<br>
+      실제 서버 인증, 컨테이너 격리, 결제는 구현 범위에 포함되지 않습니다. 데모 실행은 플랫폼이 관리하는 모델을 호출합니다.</p>
+  </div></footer>`;
+}
+
+function paintFab() {
+  const done = TASKS.filter(t => S.tasks[t.id]).length;
+  $("#fab").innerHTML = `
+    ${S.tasksOpen ? `<div class="tk">
+      <div class="tk-h"><b>사용성 과제 ${done}/${TASKS.length}</b>
+        <button class="btn btn-sm btn-q" data-act="tasks">닫기</button></div>
+      <div class="tk-l">
+        ${TASKS.map((t, i) => `<div class="tki" data-s="${S.tasks[t.id] || ""}">
+          <span class="tki-n">${S.tasks[t.id] === "ok" ? "✓" : S.tasks[t.id] === "no" ? "✕" : i + 1}</span>
+          <span class="tki-t">${esc(t.t)}
+            <span class="tki-a" data-task="${t.id}">
+              <button data-v="ok" aria-pressed="${S.tasks[t.id] === "ok"}">됐어요</button>
+              <button data-v="no" aria-pressed="${S.tasks[t.id] === "no"}">막혔어요</button>
+              <button data-v="skip" aria-pressed="${S.tasks[t.id] === "skip"}">건너뜀</button>
+            </span></span>
+        </div>`).join("")}
+      </div>
+      <div style="padding:12px 15px;border-top:1px solid var(--line)">
+        <button class="btn btn-sm btn-pri" style="width:100%" data-go="#/feedback">설문 작성하기</button>
+      </div>
+    </div>` : ""}
+    <button class="fab-b ${S.tasksOpen ? "alt" : ""}" data-act="tasks">
+      ${S.tasksOpen ? "과제 목록 닫기" : `과제 ${done}/${TASKS.length}`}
+    </button>
+    ${!S.tasksOpen && !S.feedbackDone ? `<button class="fab-b alt" data-go="#/feedback">피드백 남기기</button>` : ""}`;
+}
+
+/* ---------- 30. 라우터 ---------- */
+const REV = { stars: 0, ax: {} };
+function render() {
+  // 아티팩트 프레임은 #/path 형태 해시를 전달하지 않으므로 라우트를 페이지 안에서 관리한다.
+  // 내가 등록한 Agent의 개발자 표시 이름을 로그인한 계정 이름으로 맞춘다.
+  S.agents.forEach(a => { if (a.devId === MYDEV) a.dev = S.me.name || "그로서리"; });
+  const [path, qs] = (S.route || "/").split("?");
+  const params = new URLSearchParams(qs || "");
+  const seg = path.split("/").filter(Boolean);
+  let body = "";
+  if (!seg.length) body = vHome();
+  else if (seg[0] === "explore") body = vExplore(params);
+  else if (seg[0] === "standings") body = vStandings(params);
+  else if (seg[0] === "agent") body = vAgent(seg[1]);
+  else if (seg[0] === "demo") body = vDemo(seg[1]);
+  else if (seg[0] === "review") body = vReview(seg[1]);
+  else if (seg[0] === "me") body = vMe();
+  else if (seg[0] === "dev" && seg[1] === "new") body = vRegister();
+  else if (seg[0] === "dev" && seg[1] === "agents") body = vDevAgents();
+  else if (seg[0] === "dev") body = vDev();
+  else if (seg[0] === "admin") body = vAdmin();
+  else if (seg[0] === "invest") body = vInvest();
+  else if (seg[0] === "awards") body = vAwards();
+  else if (seg[0] === "feedback" && seg[1] === "admin") body = vFbAdmin();
+  else if (seg[0] === "feedback") body = vFeedback();
+  else body = notFound("화면");
+
+  $("#root").innerHTML = header() + `<main id="main">` + body + `</main>` + footer();
+  paintFab();
+  bindChart("ch-runs"); bindChart("ch-admin");
+  if (seg[0] === "demo") { paintRun(); }
+  if (seg[0] === "review") { REV.stars = 0; REV.ax = {}; }
+  if (seg[0] === "feedback" && seg[1] === "admin") loadFeedback();
+  track("view", { route: path });
+}
+
+/* ---------- 31. 이벤트 ---------- */
+function go(h) {
+  const r = String(h || "").replace(/^#/, "") || "/";
+  if (S.route === r) { render(); return; }
+  S.hist.push(S.route); S.route = r; render();
+  try { scrollTo(0, 0); } catch (e) { }
+}
+function back() { S.route = S.hist.pop() || "/"; render(); try { scrollTo(0, 0); } catch (e) { } }
+
+document.addEventListener("click", async e => {
+  const t = e.target;
+
+  // 모달 닫기
+  if (t.closest("[data-close]") && !t.closest(".mdl-b") && !t.closest("[data-act]")) { closeLayer(); return; }
+
+  // 네비게이션
+  const nav = t.closest("[data-go]");
+  if (nav && !t.closest("[data-act]")) { e.preventDefault(); go(nav.dataset.go); return; }
+  if (t.closest("[data-back]")) { back(); return; }
+
+  const qb = t.closest("[data-q]");
+  if (qb) { go("#/explore?q=" + encodeURIComponent(qb.dataset.q)); return; }
+
+  // 별점
+  const st = t.closest("[data-star]");
+  if (st) {
+    REV.stars = +st.dataset.star;
+    st.parentElement.querySelectorAll("button").forEach((b, i) => b.toggleAttribute("data-on", i < REV.stars));
+    return;
+  }
+  // 리뷰 3축
+  const ax = t.closest("[data-ax] button");
+  if (ax) {
+    const g = ax.closest("[data-ax]");
+    REV.ax[g.dataset.ax] = +ax.dataset.v;
+    g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === ax)));
+    return;
+  }
+  // 과제 체크
+  const tk = t.closest("[data-task] button");
+  if (tk) { markTask(tk.closest("[data-task]").dataset.task, tk.dataset.v); return; }
+
+  // 설문 입력
+  const fw = t.closest("[data-fb] button");
+  if (fw) { const g = fw.closest("[data-fb]"); FB[g.dataset.fb] = fw.dataset.v; g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === fw))); return; }
+  const ft = t.closest("[data-fbtask] button");
+  if (ft) { const g = ft.closest("[data-fbtask]"); FB.tasks[g.dataset.fbtask] = ft.dataset.v; g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === ft))); return; }
+  const fs = t.closest("[data-fbsus] button");
+  if (fs) {
+    const g = fs.closest("[data-fbsus]"); FB.sus[+g.dataset.fbsus] = +fs.dataset.v;
+    g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === fs)));
+    const sc = susScore(FB.sus);
+    if (sc !== null) { saveFbText(); render(); }
+    return;
+  }
+  const fp = t.closest("[data-fbpax] button");
+  if (fp) { const g = fp.closest("[data-fbpax]"); FB.pax[g.dataset.fbpax] = +fp.dataset.v; g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === fp))); return; }
+  const fn = t.closest("[data-fbnps] button");
+  if (fn) { const g = fn.closest("[data-fbnps]"); FB.nps = +fn.dataset.v; g.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === fn))); return; }
+
+  const btn = t.closest("[data-act]"); if (!btn) return;
+  const act = btn.dataset.act, id = btn.dataset.id, val = btn.dataset.v;
+
+  if (act === "search") { const q = $("#q"); go("#/explore?q=" + encodeURIComponent(q ? q.value.trim() : "")); if (!S.tasks.T1) markTask("T1", "ok", true); return; }
+  if (act === "login") { openLogin(); return; }
+  if (act === "dologin") {
+    const em = $("#lg-email"), rs = $("#lg-role button[aria-pressed=true]");
+    S.me.email = em ? em.value.trim() : ""; S.me.name = S.me.email.split("@")[0] || "체험 사용자";
+    S.role = rs ? rs.dataset.v : "user"; save(); closeLayer(); track("login", { role: S.role });
+    toast(`${ROLES[S.role].name}로 로그인했습니다.`); render(); return;
+  }
+  if (act === "logout") { S.role = "guest"; save(); toast("로그아웃했습니다."); render(); return; }
+  if (act === "roles") {
+    $("#layer").innerHTML = `<div class="ovl" data-close><div class="mdl" role="dialog" aria-modal="true" aria-label="역할 전환">
+      <div class="mdl-h"><h3>역할 전환</h3>
+        <p class="sm muted" style="margin-top:7px">프로토타입 전용 기능입니다. 실제 서비스에서는 가입·승인 절차로 역할이 부여됩니다.</p></div>
+      <div class="mdl-b">${Object.entries(ROLES).map(([k, v]) => `
+        <button class="btn" style="width:100%;justify-content:space-between;margin-bottom:8px" data-act="setrole" data-v="${k}">
+          <span>${v.ic} ${esc(v.name)}</span>${S.role === k ? `<span class="bdg bdg-good">현재</span>` : ""}</button>`).join("")}
+        <div class="notice notice-n xs"><div>역할에 따라 상단 메뉴와 접근 가능한 화면이 달라집니다. 서버에서 권한을 재검증하는 동작은 구현 범위 밖입니다.</div></div>
+      </div></div></div>`; return;
+  }
+  if (act === "setrole") { S.role = val; save(); closeLayer(); track("role", { role: val }); toast(`${ROLES[val].name}로 전환했습니다.`); render(); return; }
+
+  if (act === "fav") {
+    const i = S.fav.indexOf(id);
+    i === -1 ? S.fav.push(id) : S.fav.splice(i, 1);
+    save(); toast(i === -1 ? "관심 Agent로 등록했습니다." : "관심 등록을 해제했습니다."); render(); return;
+  }
+  if (act === "resetquota") { S.quota.used = 0; save(); toast("쿼터를 초기화했습니다."); render(); return; }
+
+  if (act === "fillex") {
+    const a = S.agents.find(x => x.id === id); if (!a) return;
+    const first = a.inputs.find(f => f.type === "textarea") || a.inputs[0];
+    const el = $("#f-" + first.k); if (el) el.value = a.ex.in;
+    toast("예시 입력을 채웠습니다."); return;
+  }
+  if (act === "run") {
+    const a = S.agents.find(x => x.id === id); if (!a) return;
+    const vals = {}; let bad = null;
+    for (const f of a.inputs) {
+      const el = $("#f-" + f.k); const v = el ? el.value.trim() : "";
+      vals[f.k] = v;
+      const errEl = document.querySelector(`[data-err="${f.k}"]`);
+      const miss = f.req && !v;
+      if (errEl) errEl.classList.toggle("hide", !miss);
+      if (el) el.setAttribute("aria-invalid", String(!!miss));
+      if (miss && !bad) bad = el;
+    }
+    if (bad) { bad.focus(); toast("필수 입력 항목을 채워주세요.", "warn"); return; }
+    runDemo(a, vals); return;
+  }
+  if (act === "cancel") { cancelRun(); return; }
+  if (act === "copy") {
+    try { await navigator.clipboard.writeText(RUN.text || ""); toast("결과를 복사했습니다."); }
+    catch (err) { toast("복사에 실패했습니다. 결과를 직접 선택해 복사해 주세요.", "bad"); }
+    return;
+  }
+
+  if (act === "submit-review") {
+    const a = S.agents.find(x => x.id === id); if (!a) return;
+    if (!REV.stars) { toast("전체 만족도를 선택해 주세요.", "warn"); return; }
+    if (!REV.ax.useful || !REV.ax.accurate || !REV.ax.usable) { toast("항목별 평가 3개를 모두 선택해 주세요.", "warn"); return; }
+    const body = ($("#rvbody") || {}).value || "";
+    S.extraReviews = S.extraReviews.filter(r => r.agentId !== a.id);
+    S.extraReviews.push({
+      id: "my-" + uid(), agentId: a.id, user: S.me.name || "나", stars: REV.stars,
+      ax: { ...REV.ax }, body: body.trim(), at: Date.now(), excluded: false, reported: false, mine: true
+    });
+    const sess = S.sessions.find(x => x.agentId === a.id && x.state === "done"); if (sess) sess.reviewed = true;
+    save(); track("review_submit", { agentId: a.id, stars: REV.stars });
+    if (!S.tasks.T3) markTask("T3", "ok", true);
+    flush(); toast("평가를 등록했습니다. 순위 집계에 반영됩니다."); go("#/agent/" + a.id); return;
+  }
+  if (act === "report-rv") {
+    S.reports.unshift({ id: uid(), type: "review", target: "사용자 신고 접수된 리뷰", agent: "-", reason: "사용자 신고", at: Date.now(), status: "open" });
+    toast("신고를 접수했습니다. 운영자가 검토합니다."); return;
+  }
+
+  if (act === "wipe") { S.sessions = []; S.extraReviews = []; save(); toast("체험 기록을 삭제했습니다."); render(); return; }
+  if (act === "reset") {
+    $("#layer").innerHTML = `<div class="ovl" data-close><div class="mdl" role="dialog" aria-modal="true" aria-label="초기화 확인">
+      <div class="mdl-h"><h3>초기 상태로 되돌릴까요</h3>
+        <p class="sm muted" style="margin-top:7px">이 브라우저에 저장된 체험 이력, 평가, 등록 중인 Agent 초안이 삭제됩니다. 되돌릴 수 없습니다.</p></div>
+      <div class="mdl-f"><button class="btn btn-q" data-close>취소</button>
+        <button class="btn btn-dgr" data-act="reset-go">삭제하고 초기화</button></div></div></div>`;
+    return;
+  }
+  if (act === "reset-go") {
+    try { localStorage.removeItem(LSKEY); } catch (err) { }
+    location.reload(); return;
+  }
+
+  // 등록 폼
+  if (act === "spec-template") { downloadSpecTemplate(); return; }
+  if (act === "spec-sample" || act === "spec-remove") {
+    const d = S.draft; if (!d) return;
+    regCapture(d);
+    if (act === "spec-remove") { d.spec = null; save(); render(); toast("명세 파일을 삭제했습니다."); return; }
+    const text = JSON.stringify({ ...SPEC_TEMPLATE, name: d.name || SPEC_TEMPLATE.name, summary: d.summary || SPEC_TEMPLATE.summary, description: d.desc || SPEC_TEMPLATE.description, category: d.cat || SPEC_TEMPLATE.category, endpoint: "https://api.grocery.dev/v1/agent/run" }, null, 2);
+    const sp = applySpec(d, "agent-spec.json", new Blob([text]).size, text);
+    save(); render(); toast(`예시 명세를 불러와 ${sp.filled.length}개 항목을 채웠습니다.`); return;
+  }
+  if (act === "reg-save" || act === "reg-next" || act === "reg-prev" || act === "reg-submit" || act === "reg-test") {
+    const d = S.draft; const g = k => { const el = $("#r-" + k); return el ? (el.type === "checkbox" ? el.checked : el.value) : undefined; };
+    regCapture(d);
+    if (act === "reg-test") {
+      const box = $("#regtest"), tb = $("#regtestbtn");
+      if (box) box.innerHTML = `<div class="notice notice-n sm" style="margin-bottom:17px"><div>${esc(d.url || "API URL")}에 테스트 요청을 보내는 중입니다…</div></div>`;
+      if (tb) tb.disabled = true;
+      await new Promise(r => setTimeout(r, 900));
+      d.test = connTest(d.url, d.auth, d.key);
+      if (d.test.ok && !d.egress) d.egress = `개발자 운영 서버 ${d.test.host} (HTTPS)`;
+      save(); render();
+      toast(d.test.ok ? "연결 확인을 통과했습니다." : "연결 확인에 실패했습니다. 실패 항목을 확인해 주세요.", d.test.ok ? "" : "bad");
+      return;
+    }
+    const mapk = { exin: "exIn", exout: "exOut", store: "store", egress: "egress", collect: "collect", agree: "agree" };
+    Object.entries(mapk).forEach(([k, p]) => { const v = g(k); if (v !== undefined) d[p] = v; });
+    if (act === "reg-save") { save(); toast("임시 저장했습니다."); return; }
+    if (act === "reg-prev") { d.step = Math.max(0, d.step - 1); save(); render(); return; }
+    if (act === "reg-next") {
+      const need = [["name", "summary", "desc"], ["cat", "ver"], ["url", "inputs", "exIn", "exOut"], ["store", "egress", "collect"]][d.step];
+      const miss = need.filter(k => !String(d[k] || "").trim());
+      if (miss.length) { toast("필수 항목을 채워주세요.", "warn"); return; }
+      if (d.step === 2) {
+        if (!d.spec) { toast("명세 파일을 첨부해 주세요. 양식을 내려받거나 예시 명세를 불러올 수 있습니다.", "warn"); return; }
+        if (!d.test || d.test.url !== String(d.url).trim() || d.test.auth !== d.auth) { toast("연결 확인을 먼저 실행해 주세요.", "warn"); return; }
+        if (!d.test.ok) { toast("연결 확인을 통과해야 다음 단계로 넘어갈 수 있습니다.", "warn"); return; }
+      }
+      d.step = Math.min(3, d.step + 1); save(); render(); return;
+    }
+    if (act === "reg-submit") {
+      const miss = ["store", "egress", "collect"].filter(k => !String(d[k] || "").trim());
+      if (miss.length) { toast("안전·개인정보 항목을 모두 채워주세요.", "warn"); return; }
+      if (!d.agree) { toast("검수 동의가 필요합니다.", "warn"); return; }
+      const nid = "my-" + uid();
+      const inputs = String(d.inputs).split("\n").map(l => l.split("|").map(s => s.trim())).filter(p => p[0])
+        .map(p => ({ k: p[0].replace(/\W/g, "") || "field", label: p[1] || p[0], type: (p[2] || "text"), req: /^y/i.test(p[3] || "N"), ph: "", opts: ["선택 1", "선택 2"] }));
+      S.agents.push({
+        id: nid, seed: 99, name: d.name, dev: S.me.name || "나", devId: MYDEV, cat: d.cat,
+        tags: String(d.tags).split(",").map(s => s.trim()).filter(Boolean).slice(0, 6),
+        runtime: "rest-v1", api: { url: d.test.url, host: d.test.host, auth: d.auth }, spec: d.spec ? { name: d.spec.name, size: d.spec.size } : null, ver: d.ver, summary: d.summary, desc: d.desc,
+        n: 0, mu: 0, comp: 0, compRate: 0, out: "text", sessions: 0, completed: 0,
+        inputs: inputs.length ? inputs : [{ k: "input", label: "입력", type: "textarea", req: true, ph: "" }],
+        sys: "입력을 바탕으로 한국어로 답한다. 입력에 없는 사실을 만들어내지 않는다.",
+        ex: { in: d.exIn, out: d.exOut },
+        safety: { store: d.store, egress: d.egress, collect: d.collect },
+        vers: [{ v: d.ver, d: 0, note: "검수 제출" }],
+        status: "review", createdAt: Date.now(), updatedAt: Date.now(), mine: true, _rv: []
+      });
+      S.pending = (S.pending || []).concat([{ id: nid, name: d.name, dev: S.me.name || "나", devId: MYDEV, cat: d.cat, ver: d.ver, runtime: "rest-v1", url: d.test.url, test: "ok", spec: d.spec ? d.spec.name : "", summary: d.summary, submitted: Date.now(), flags: d.auth === "인증 없음" ? ["인증 없이 호출되는 API"] : [] }]);
+      S.draft = null; save(); track("register_submit", { runtime: d.runtime });
+      if (!S.tasks.T5) markTask("T5", "ok", true);
+      flush(); toast("검수를 제출했습니다. 상태가 Submitted로 변경됩니다."); go("#/dev/agents"); return;
+    }
+  }
+  if (act === "newver") {
+    const a = S.agents.find(x => x.id === id); if (!a) return;
+    const parts = String(a.ver).split("."); parts[2] = String((+parts[2] || 0) + 1);
+    a.ver = parts.join("."); a.vers = [{ v: a.ver, d: 0, note: "새 버전 등록 (프로토타입)" }].concat(a.vers || []);
+    a.updatedAt = Date.now(); save(); toast(`v${a.ver}를 등록했습니다. 검수 후 게시됩니다.`); render(); return;
+  }
+
+  // 관리자
+  if (act === "approve") {
+    S.pending = (S.pending || []).filter(p => p.id !== id);
+    const a = S.agents.find(x => x.id === id); if (a) { a.status = "published"; a.compRate = a.compRate || 0.8; }
+    save(); toast("승인했습니다. 공개 카탈로그에 게시됩니다."); render(); return;
+  }
+  if (act === "reject") {
+    const pd = (S.pending || []).find(x => x.id === id);
+    $("#layer").innerHTML = `<div class="ovl" data-close><div class="mdl" role="dialog" aria-modal="true" aria-label="반려 사유">
+      <div class="mdl-h"><h3>반려 사유</h3>
+        <p class="sm muted" style="margin-top:7px">${esc(pd ? pd.name : "")} — 입력한 내용이 개발자에게 그대로 전달되며 감사 로그에 남습니다.</p></div>
+      <div class="mdl-b"><div class="fld"><label for="rj">사유<span class="req">*</span></label>
+        <textarea class="inp" id="rj" style="font-family:var(--font);font-size:14.5px"
+          placeholder="예) 외부 엔드포인트 도메인이 allowlist에 등록되지 않았습니다. 도메인 소유 확인 후 재제출해 주세요."></textarea></div></div>
+      <div class="mdl-f"><button class="btn btn-q" data-close>취소</button>
+        <button class="btn btn-dgr" data-act="reject-go" data-id="${esc(id)}">반려 처리</button></div></div></div>`;
+    return;
+  }
+  if (act === "reject-go") {
+    const ta = $("#rj"); const why = ta ? ta.value.trim() : "";
+    if (!why) { toast("반려 사유를 입력해 주세요.", "warn"); return; }
+    S.pending = (S.pending || []).filter(x => x.id !== id);
+    const a = S.agents.find(x => x.id === id);
+    if (a) { a.status = "rejected"; a.rejectReason = why; }
+    closeLayer(); save(); toast("반려했습니다. 사유가 개발자에게 전달됩니다."); render(); return;
+  }
+  if (act === "rp") {
+    const r = S.reports.find(x => x.id === id); if (r) r.status = "closed";
+    toast(val === "keep" ? "리뷰를 유지했습니다." : val === "hide" ? "리뷰를 숨김 처리했습니다." : "집계에서 제외했습니다. 원본은 보존됩니다.");
+    render(); return;
+  }
+
+  // 설문
+  if (act === "fb-submit") { submitFeedback(); return; }
+  if (act === "fb-reload") { loadFeedback(); return; }
+  if (act === "fb-import") {
+    const ta = $("#fbcodes"); if (!ta) return;
+    const lines = ta.value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!lines.length) { toast("반영할 코드가 없습니다.", "warn"); return; }
+    let ok = 0, bad = 0;
+    for (const L of lines) {
+      let rec = null;
+      try { rec = b64d(L); } catch (err) { bad++; continue; }
+      if (!S.db) { bad++; continue; }
+      try { await S.db.doc("imported/" + (rec.id || uid())).set({ ...rec, imported: true }); ok++; }
+      catch (err) { bad++; }
+      await new Promise(r => setTimeout(r, 120));
+    }
+    ta.value = "";
+    toast(`${ok}건 반영${bad ? `, ${bad}건 실패` : ""}.`, bad && !ok ? "bad" : "");
+    loadFeedback(); return;
+  }
+  if (act === "fb-export") {
+    const docs = S.fbCache || [];
+    if (!docs.length) { toast("내려받을 응답이 없습니다.", "warn"); return; }
+    const cols = ["id", "at", "who", "exp", "susScore", "nps", "good", "bad", "want"]
+      .concat(TASKS.map(t => "task_" + t.id))
+      .concat(SUS.map((_, i) => "sus" + (i + 1)))
+      .concat(PAX.map(p => "pax_" + p[0]));
+    const rows = docs.map(d => cols.map(c => {
+      let v = c.startsWith("task_") ? (d.tasks || {})[c.slice(5)]
+        : c.startsWith("sus") && /^sus\d+$/.test(c) ? (d.sus || {})[+c.slice(3) - 1]
+          : c.startsWith("pax_") ? (d.pax || {})[c.slice(4)] : d[c];
+      v = v == null ? "" : String(v).replace(/"/g, '""');
+      return /[",\n]/.test(v) ? `"${v}"` : v;
+    }).join(","));
+    const csv = BOM + cols.join(",") + "\n" + rows.join("\n");
+    if (S.downloads) {
+      try { await S.downloads.save({ filename: "agent_league_feedback.csv", data: csv }); toast("CSV를 저장했습니다."); return; }
+      catch (err) { /* 거절되었거나 사용할 수 없음 — 복사로 대체한다 */ }
+    }
+    try { await navigator.clipboard.writeText(csv); toast("CSV 내용을 클립보드에 복사했습니다."); return; }
+    catch (err) {
+      $("#layer").innerHTML = `<div class="ovl" data-close><div class="mdl mdl-lg" role="dialog" aria-modal="true" aria-label="CSV 내보내기">
+        <div class="mdl-h"><h3>CSV 내보내기</h3>
+          <p class="sm muted" style="margin-top:7px">아래 내용을 선택해 복사한 뒤 .csv 파일로 저장하세요.</p></div>
+        <div class="mdl-b"><textarea class="inp" style="min-height:260px;font-size:11.5px" readonly>${esc(csv)}</textarea></div>
+        <div class="mdl-f"><button class="btn btn-q" data-close>닫기</button></div></div></div>`;
+    }
+    return;
+  }
+});
+
+function saveFbText() {
+  const g = k => { const el = $("#fb-" + k); return el ? el.value : FB[k]; };
+  FB.good = g("good"); FB.bad = g("bad"); FB.want = g("want");
+}
+
+async function submitFeedback() {
+  saveFbText();
+  if (!FB.who || !FB.exp) { toast("응답자 정보 두 항목을 선택해 주세요.", "warn"); return; }
+  if (FB.nps === null) { toast("추천 가능성을 선택해 주세요.", "warn"); return; }
+  const sc = susScore(FB.sus);
+  if (sc === null) { toast("사용성 평가 10문항을 모두 응답해 주세요.", "warn"); return; }
+  const rec = {
+    id: "fb-" + uid(), at: new Date().toISOString(), visitId: S.visitId,
+    who: FB.who, exp: FB.exp, sus: FB.sus, susScore: sc, pax: FB.pax, nps: FB.nps,
+    good: FB.good || "", bad: FB.bad || "", want: FB.want || "",
+    tasks: { ...S.tasks, ...FB.tasks },
+    ctx: { role: S.role, demoRuns: S.sessions.length, reviews: S.extraReviews.length, minutes: Math.round((Date.now() - S.startedAt) / 60000) }
+  };
+  S.feedbackDone = true; save();
+  track("feedback_submit", { sus: sc, nps: FB.nps });
+
+  let stored = false;
+  if (S.db && S.me.id) {
+    try { await S.db.doc("feedback/" + S.me.id).set(rec); stored = true; }
+    catch (e) { stored = false; }
+  }
+  await flush();
+  const code = b64e(rec);
+  const nps = FB.nps, prom = nps >= 9 ? "추천 고객" : nps >= 7 ? "중립" : "비추천";
+  $("#layer").innerHTML = `<div class="ovl"><div class="mdl mdl-lg" role="dialog" aria-modal="true" aria-label="설문 제출 완료">
+    <div class="mdl-h"><h3>응답을 보내주셔서 감사합니다</h3></div>
+    <div class="mdl-b">
+      <div class="grid g3" style="margin-bottom:16px">
+        ${tileHTML("사용성 점수 (SUS)", n1(sc), "/ 100", sc >= 68 ? "업계 평균 이상" : "업계 평균 미만", sc >= 68 ? "var(--good)" : "var(--warn)")}
+        ${tileHTML("추천 점수", String(nps), "/ 10", prom, "var(--ink3)")}
+        ${tileHTML("과제 성공", String(TASKS.filter(t => (rec.tasks || {})[t.id] === "ok").length), "/ " + TASKS.length)}
+      </div>
+      ${stored
+      ? `<div class="notice notice-g"><div><b>응답이 저장되었습니다.</b><br>별도로 전달하실 것은 없습니다.</div></div>`
+      : `<div class="notice notice-w"><div><b>이 브라우저에서는 응답을 서버에 저장할 수 없습니다.</b><br>
+            아래 응답 코드를 복사해서 전달해 주시면 집계에 반영됩니다.</div></div>
+          <div class="fld" style="margin-top:14px"><label for="fbcode">응답 코드</label>
+            <textarea class="inp" id="fbcode" style="min-height:92px;font-size:11.5px" readonly>${esc(code)}</textarea></div>
+          <button class="btn btn-pri" data-act="copycode">응답 코드 복사</button>`}
+    </div>
+    <div class="mdl-f"><button class="btn btn-q" data-close>닫기</button>
+      <button class="btn btn-ink" data-close data-go="#/">홈으로</button></div>
+  </div></div>`;
+  const cc = document.querySelector('[data-act="copycode"]');
+  if (cc) cc.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(code); toast("응답 코드를 복사했습니다."); }
+    catch (e) { const el = $("#fbcode"); if (el) { el.select(); toast("코드를 선택했습니다. 직접 복사해 주세요."); } }
+  });
+  paintFab();
+}
+
+// 입력 중 설문 텍스트 보존
+document.addEventListener("submit", e => { e.preventDefault(); });
+// 명세 파일 첨부
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id !== "r-spec" || !t.files || !t.files[0] || !S.draft) return;
+  const file = t.files[0];
+  if (file.size > 200 * 1024) { toast("200KB 이하 파일만 첨부할 수 있습니다.", "warn"); t.value = ""; return; }
+  if (!/\.(json|ya?ml|md|txt)$/i.test(file.name)) { toast(".json · .yaml · .md · .txt 파일만 첨부할 수 있습니다.", "warn"); t.value = ""; return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    regCapture(S.draft);
+    const sp = applySpec(S.draft, file.name, file.size, String(rd.result || ""));
+    save(); render();
+    toast(sp.error ? "첨부했지만 JSON을 읽지 못했습니다." : sp.parsed ? `명세를 읽어 ${sp.filled.length}개 항목을 채웠습니다.` : "명세 파일을 첨부했습니다.", sp.error ? "warn" : "");
+  };
+  rd.onerror = () => toast("파일을 읽지 못했습니다.", "bad");
+  rd.readAsText(file);
+});
+document.addEventListener("input", e => {
+  if (e.target.id && e.target.id.startsWith("fb-")) saveFbText();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "q") { e.preventDefault(); go("#/explore?q=" + encodeURIComponent(e.target.value.trim())); }
+  if (e.key === "Escape") closeLayer();
+});
+
+/* ---------- 32. 시작 ---------- */
+initCatalog();
+load();
+render();
+connect();
+</script>
+</body>
+</html>
